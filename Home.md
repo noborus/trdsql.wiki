@@ -1,6 +1,6 @@
 Welcome to the trdsql wiki!
 
-# trsql
+# trdsql
 
 Execute SQL to CSV, TSV, LTSV, JSON
 
