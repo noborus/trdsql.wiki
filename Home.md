@@ -22,3 +22,25 @@ $ ps |trdsql -oat -ih -id " " "SELECT * FROM -"
 +-------+-------+----------+--------+
 ```
 
+### Add header
+Add item name to CSV without header line.
+```sh
+$ cat <(echo id,name) test.csv|trdsql -ojson -ih "SELECT * FROM  -"
+```
+```JSON
+[
+  {
+    "id": "1",
+    "name": "Orange"
+  },
+  {
+    "id": "2",
+    "name": "Melon"
+  },
+  {
+    "id": "3",
+    "name": "Apple"
+  }
+]
+```
+
