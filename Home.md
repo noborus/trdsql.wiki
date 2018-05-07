@@ -23,6 +23,30 @@ $ ps |trdsql -oat -ih -id " " "SELECT * FROM -"
 ```
 
 ### Add header
+
+You can give another name by AS. If you want to change the output name.
+
+```sh
+trdsql -ojson "SELECT c1 as id ,c2 as name FROM test.csv"
+```
+
+```JSON
+[
+  {
+    "id": "1",
+    "name": "Orange"
+  },
+  {
+    "id": "2",
+    "name": "Melon"
+  },
+  {
+    "id": "3",
+    "name": "Apple"
+  }
+]
+```
+
 Add item name to CSV without header line.
 ```sh
 $ cat <(echo id,name) test.csv|trdsql -ojson -ih "SELECT * FROM  -"
@@ -43,4 +67,3 @@ $ cat <(echo id,name) test.csv|trdsql -ojson -ih "SELECT * FROM  -"
   }
 ]
 ```
-
