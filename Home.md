@@ -47,7 +47,9 @@ trdsql -ojson "SELECT c1 as id ,c2 as name FROM test.csv"
 ]
 ```
 
+When you want to name a table column.
 Add item name to CSV without header line.
+
 ```sh
 $ cat <(echo id,name) test.csv|trdsql -ojson -ih "SELECT * FROM  -"
 ```
