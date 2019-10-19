@@ -2,7 +2,7 @@ Welcome to the trdsql wiki!
 
 # trdsql
 
-Execute SQL to CSV, TSV, LTSV, JSON
+Execute SQL to CSV, TSV, LTSV, JSON, and TBLN.
 
 ## Alternative usage
 
