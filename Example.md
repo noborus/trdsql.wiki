@@ -61,3 +61,43 @@ $ cat <(echo id,name) test.csv|trdsql -ojson -ih "SELECT * FROM  -"
   }
 ]
 ```
+
+## LTSV Log SQL
+
+LTSV fromat
+
+```
++-------------+------+
+| column name | type |
++-------------+------+
+| time        | text |
+| method      | text |
+| uri         | text |
+| status      | text |
+| size        | text |
+| apptime     | text |
++-------------+------+
+```
+
+SQL 
+
+```
+SELECT CASE INSTR(uri, '?')
+            WHEN 0 THEN uri 
+            ELSE SUBSTR(uri, 0, INSTR(uri, '?'))
+        END AS url,
+       method, 
+       status, 
+       count(uri),
+       round(min(apptime),3) as min,
+       round(max(apptime),3) as max,
+       round(sum(apptime),3) as sum,
+       round(avg(apptime),3) as avg,
+       min(size),
+       max(size),
+       sum(size),
+       avg(size)
+  FROM log.ltsv
+ WHERE apptime != '-'
+ GROUP BY url,method  
+```
