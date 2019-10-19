@@ -1,5 +1,3 @@
-# Example
-
 ## Clarity of command output
 
 Ignore the space before and after the delimiter.
