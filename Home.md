@@ -4,4 +4,4 @@ Welcome to the trdsql wiki!
 
 Execute SQL to CSV, TSV, LTSV, JSON, and TBLN.
 
-## [[Example]]
+## [Example](https://noborus.github.io/trdsql-example.html)
