@@ -1,0 +1,4543 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>trdsql: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/noborus/trdsql/analyze.go (80.2%)</option>
+				
+				<option value="file1">github.com/noborus/trdsql/cmd/cmd.go (88.2%)</option>
+				
+				<option value="file2">github.com/noborus/trdsql/cmd/config.go (80.0%)</option>
+				
+				<option value="file3">github.com/noborus/trdsql/database.go (75.9%)</option>
+				
+				<option value="file4">github.com/noborus/trdsql/debug.go (100.0%)</option>
+				
+				<option value="file5">github.com/noborus/trdsql/exporter.go (79.4%)</option>
+				
+				<option value="file6">github.com/noborus/trdsql/importer.go (87.0%)</option>
+				
+				<option value="file7">github.com/noborus/trdsql/importer_buffer.go (82.4%)</option>
+				
+				<option value="file8">github.com/noborus/trdsql/importer_slice.go (83.3%)</option>
+				
+				<option value="file9">github.com/noborus/trdsql/input_csv.go (93.9%)</option>
+				
+				<option value="file10">github.com/noborus/trdsql/input_gw.go (59.6%)</option>
+				
+				<option value="file11">github.com/noborus/trdsql/input_json.go (75.8%)</option>
+				
+				<option value="file12">github.com/noborus/trdsql/input_ltsv.go (97.3%)</option>
+				
+				<option value="file13">github.com/noborus/trdsql/input_slice.go (97.7%)</option>
+				
+				<option value="file14">github.com/noborus/trdsql/input_tbln.go (90.5%)</option>
+				
+				<option value="file15">github.com/noborus/trdsql/output_csv.go (80.8%)</option>
+				
+				<option value="file16">github.com/noborus/trdsql/output_json.go (72.7%)</option>
+				
+				<option value="file17">github.com/noborus/trdsql/output_jsonl.go (100.0%)</option>
+				
+				<option value="file18">github.com/noborus/trdsql/output_ltsv.go (79.2%)</option>
+				
+				<option value="file19">github.com/noborus/trdsql/output_raw.go (80.0%)</option>
+				
+				<option value="file20">github.com/noborus/trdsql/output_slice.go (100.0%)</option>
+				
+				<option value="file21">github.com/noborus/trdsql/output_tablewriter.go (95.7%)</option>
+				
+				<option value="file22">github.com/noborus/trdsql/output_tbln.go (88.2%)</option>
+				
+				<option value="file23">github.com/noborus/trdsql/output_vertical.go (90.3%)</option>
+				
+				<option value="file24">github.com/noborus/trdsql/reader.go (77.3%)</option>
+				
+				<option value="file25">github.com/noborus/trdsql/strings.go (88.9%)</option>
+				
+				<option value="file26">github.com/noborus/trdsql/trdsql.go (78.4%)</option>
+				
+				<option value="file27">github.com/noborus/trdsql/writer.go (97.2%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package trdsql
+
+import (
+        "fmt"
+        "io"
+        "log"
+        "os"
+        "regexp"
+        "strings"
+
+        "github.com/jwalton/gchalk"
+        "github.com/olekukonko/tablewriter"
+)
+
+// AnalyzeOpts represents the options for the operation of Analyze.
+type AnalyzeOpts struct {
+        // Command is string of the execution command.
+        Command string
+        // Quote is the quote character(s) that varies depending on the sql driver.
+        Quote string
+        // Detail is outputs detailed information.
+        Detail bool
+        // OutStream is the output destination.
+        OutStream io.Writer
+}
+
+// Defined to wrap string styling.
+var (
+        colorTable    = gchalk.Yellow
+        colorFileType = gchalk.Red
+        colorCaption  = gchalk.Cyan
+        colorNotes    = gchalk.Magenta
+)
+
+// NewAnalyzeOpts returns AnalyzeOpts.
+func NewAnalyzeOpts() *AnalyzeOpts <span class="cov8" title="1">{
+        return &amp;AnalyzeOpts{
+                Command:   AppName,
+                Quote:     "\\`",
+                Detail:    true,
+                OutStream: os.Stdout,
+        }
+}</span>
+
+// Analyze analyzes the file and outputs the table information.
+// In addition, SQL execution examples are output.
+func Analyze(fileName string, opts *AnalyzeOpts, readOpts *ReadOpts) error <span class="cov8" title="1">{
+        w := opts.OutStream
+        rOpts, fileName := GuessOpts(readOpts, fileName)
+        file, err := importFileOpen(fileName)
+        if err != nil </span><span class="cov8" title="1">{
+                return err
+        }</span>
+        <span class="cov8" title="1">tableName := fileName
+        if rOpts.InJQuery != "" </span><span class="cov0" title="0">{
+                tableName = fileName + "::" + rOpts.InJQuery
+        }</span>
+
+        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
+                if deferr := file.Close(); deferr != nil </span><span class="cov0" title="0">{
+                        log.Printf("file close:%s", deferr)
+                }</span>
+        }()
+
+        <span class="cov8" title="1">reader, err := NewReader(file, rOpts)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">columnNames, err := reader.Names()
+        if err != nil </span><span class="cov8" title="1">{
+                return err
+        }</span>
+        <span class="cov8" title="1">names := quoteNames(columnNames, opts.Quote)
+
+        columnTypes, err := reader.Types()
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">results := getResults(reader, len(names))
+
+        if opts.Detail </span><span class="cov8" title="1">{
+                fmt.Fprintf(w, "The table name is %s.\n", colorTable(tableName))
+                fmt.Fprintf(w, "The file type is %s.\n", colorFileType(rOpts.realFormat.String()))
+                if len(names) &lt;= 1 &amp;&amp; len(results) != 0 </span><span class="cov8" title="1">{
+                        additionalAdvice(w, rOpts, columnNames[0], results[0][0])
+                }</span>
+
+                <span class="cov8" title="1">fmt.Fprintln(w, colorCaption("\nData types:"))
+                typeTableRender(w, names, columnTypes)
+
+                fmt.Fprintln(w, colorCaption("\nData samples:"))
+                sampleTableRender(w, names, results)
+
+                fmt.Fprintln(w, colorCaption("\nExamples:"))</span>
+        }
+
+        <span class="cov8" title="1">if len(results) == 0 </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">queries := examples(tableName, names, results[0])
+        for _, query := range queries </span><span class="cov8" title="1">{
+                fmt.Fprintf(w, "%s %s\n", opts.Command, `"`+query+`"`)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func typeTableRender(w io.Writer, names []string, columnTypes []string) <span class="cov8" title="1">{
+        typeTable := tablewriter.NewWriter(w)
+        typeTable.SetAutoFormatHeaders(false)
+        typeTable.SetHeader([]string{"column name", "type"})
+        for i := range names </span><span class="cov8" title="1">{
+                typeTable.Append([]string{names[i], columnTypes[i]})
+        }</span>
+        <span class="cov8" title="1">typeTable.Render()</span>
+}
+
+func sampleTableRender(w io.Writer, names []string, results [][]string) <span class="cov8" title="1">{
+        sampleTable := tablewriter.NewWriter(w)
+        sampleTable.SetAutoFormatHeaders(false)
+        sampleTable.SetHeader(names)
+        for _, row := range results </span><span class="cov8" title="1">{
+                sampleTable.Append(row)
+        }</span>
+        <span class="cov8" title="1">sampleTable.Render()</span>
+}
+
+func additionalAdvice(w io.Writer, rOpts *ReadOpts, name string, value string) <span class="cov8" title="1">{
+        switch rOpts.realFormat </span>{
+        case CSV:<span class="cov8" title="1">
+                checkCSV(w, value)</span>
+        case JSON:<span class="cov0" title="0">
+                checkJSON(w, rOpts.InJQuery, name)</span>
+        }
+}
+
+func checkCSV(w io.Writer, value string) <span class="cov8" title="1">{
+        if value == "[" || value == "{" </span><span class="cov0" title="0">{
+                fmt.Fprintln(w, colorNotes("Is it a JSON file?"))
+                fmt.Fprintln(w, colorNotes("Please try again with -ijson."))
+                return
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintln(w, colorNotes("Is the delimiter different?"))
+        delimiter := " "
+        if strings.Count(value, ";") &gt; 1 </span><span class="cov0" title="0">{
+                delimiter = ";"
+        }</span>
+        <span class="cov8" title="1">if strings.Count(value, "\t") &gt; 1 </span><span class="cov0" title="0">{
+                delimiter = "\\t"
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintf(w, colorNotes("Please try again with -id \"%s\" or other character.\n"), delimiter)
+        if strings.Contains(value, ":") </span><span class="cov0" title="0">{
+                fmt.Fprintln(w, colorNotes("Is it a LTSV file?"))
+                fmt.Fprintln(w, colorNotes("Please try again with -iltsv."))
+        }</span>
+}
+
+func checkJSON(w io.Writer, jquery string, name string) <span class="cov0" title="0">{
+        fmt.Fprintln(w, colorNotes("Is it for internal objects?"))
+        jq := "." + name
+        if jquery != "" </span><span class="cov0" title="0">{
+                jq = jquery + jq
+        }</span>
+        <span class="cov0" title="0">fmt.Fprintf(w, colorNotes("Please try again with -ijq \"%s\".\n"), jq)</span>
+}
+
+func quoteNames(names []string, quote string) []string <span class="cov8" title="1">{
+        qnames := make([]string, len(names))
+        for i := range names </span><span class="cov8" title="1">{
+                qnames[i] = quoted(names[i], quote)
+        }</span>
+        <span class="cov8" title="1">return qnames</span>
+}
+
+var noQuoteRegexp = regexp.MustCompile(`^[a-z0-9_]+$`)
+
+func quoted(name string, quote string) string <span class="cov8" title="1">{
+        if noQuoteRegexp.MatchString(name) </span><span class="cov8" title="1">{
+                _, exist := keywords[name]
+                if !exist </span><span class="cov8" title="1">{
+                        return name
+                }</span>
+        }
+        <span class="cov8" title="1">return quote + name + quote</span>
+}
+
+func getResults(reader Reader, colNum int) [][]string <span class="cov8" title="1">{
+        results := make([][]string, 0)
+        for _, row := range reader.PreReadRow() </span><span class="cov8" title="1">{
+                resultRow := make([]string, colNum)
+                for j, col := range row </span><span class="cov8" title="1">{
+                        resultRow[j] = ValString(col)
+                }</span>
+                <span class="cov8" title="1">results = append(results, resultRow)</span>
+        }
+        <span class="cov8" title="1">return results</span>
+}
+
+func examples(tableName string, names []string, results []string) []string <span class="cov8" title="1">{
+        queries := []string{
+                // #nosec G201
+                fmt.Sprintf("SELECT %s FROM %s", strings.Join(names, ", "), tableName),
+                // #nosec G201
+                fmt.Sprintf("SELECT %s FROM %s WHERE %s = '%s'", strings.Join(names, ", "), tableName, names[0], results[0]),
+                // #nosec G201
+                fmt.Sprintf("SELECT %s, count(%s) FROM %s GROUP BY %s", names[0], names[0], tableName, names[0]),
+                // #nosec G201
+                fmt.Sprintf("SELECT %s FROM %s ORDER BY %s LIMIT 10", strings.Join(names, ", "), tableName, names[0]),
+        }
+        return queries
+}</span>
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package cmd
+
+import (
+        "compress/gzip"
+        "context"
+        "database/sql"
+        "flag"
+        "fmt"
+        "io"
+        "log"
+        "os"
+        "path/filepath"
+        "regexp"
+        "strings"
+
+        "github.com/dsnet/compress/bzip2"
+        "github.com/jwalton/gchalk"
+        "github.com/klauspost/compress/zstd"
+        "github.com/noborus/trdsql"
+        "github.com/pierrec/lz4"
+        "github.com/ulikunitz/xz"
+)
+
+// Cli wraps stdout and error output specification.
+type Cli struct {
+        // OutStream is the output destination.
+        OutStream io.Writer
+
+        // ErrStream is the error output destination.
+        ErrStream io.Writer
+}
+
+// Debug represents a flag for detailed output.
+var Debug bool
+
+// The nilString structure represents a string
+// that distinguishes between empty strings and nil.
+type nilString struct {
+        str   string
+        valid bool
+}
+
+// String returns a string.
+// nilString fills the flag#value interface.
+func (v *nilString) String() string <span class="cov8" title="1">{
+        return v.str
+}</span>
+
+// Set sets the string with the valid flag set to true.
+// nilString fills the flag#value interface.
+func (v *nilString) Set(s string) error <span class="cov0" title="0">{
+        v.str = s
+        v.valid = true
+        return nil
+}</span>
+
+// Run executes the main routine.
+// The return value is the exit code.
+func (cli Cli) Run(args []string) int <span class="cov8" title="1">{
+        var (
+                usage     bool
+                version   bool
+                dbList    bool
+                config    string
+                cDB       string
+                cDriver   string
+                cDSN      string
+                guess     bool
+                queryFile string
+                analyze   string
+                onlySQL   string
+
+                inFlag      inputFlag
+                inDelimiter string
+                inHeader    bool
+                inSkip      int
+                inPreRead   int
+                inJQuery    string
+                inLimitRead int
+                inNull      nilString
+
+                outFlag         outputFlag
+                outFile         string
+                outWithoutGuess bool
+                outDelimiter    string
+                outQuote        string
+                outCompression  string
+                outAllQuotes    bool
+                outUseCRLF      bool
+                outHeader       bool
+                outNoWrap       bool
+                outNull         nilString
+        )
+
+        flags := flag.NewFlagSet(trdsql.AppName, flag.ExitOnError)
+
+        flags.SetOutput(cli.ErrStream)
+        log.SetOutput(cli.ErrStream)
+
+        flags.Usage = func() </span><span class="cov0" title="0">{ Usage(flags) }</span>
+        <span class="cov8" title="1">flags.StringVar(&amp;config, "config", config, "configuration file location.")
+        flags.StringVar(&amp;cDB, "db", "", "specify db name of the setting.")
+        flags.BoolVar(&amp;dbList, "dblist", false, "display db information.")
+        flags.StringVar(&amp;cDriver, "driver", "", "database driver.  [ "+strings.Join(sql.Drivers(), " | ")+" ]")
+        flags.StringVar(&amp;cDSN, "dsn", "", "database driver specific data source name.")
+        flags.BoolVar(&amp;guess, "ig", true, "guess format from extension.")
+        flags.StringVar(&amp;queryFile, "q", "", "read query from the specified file.")
+        flags.StringVar(&amp;analyze, "a", "", "analyze the file and suggest SQL.")
+        flags.StringVar(&amp;onlySQL, "A", "", "analyze the file but only suggest SQL.")
+        flags.BoolVar(&amp;usage, "help", false, "display usage information.")
+        flags.BoolVar(&amp;version, "version", false, "display version information.")
+        flags.BoolVar(&amp;Debug, "debug", false, "debug print.")
+
+        flags.StringVar(&amp;inDelimiter, "id", ",", "field delimiter for input.")
+        flags.BoolVar(&amp;inHeader, "ih", false, "the first line is interpreted as column names(CSV only).")
+        flags.IntVar(&amp;inSkip, "is", 0, "skip header row.")
+        flags.IntVar(&amp;inPreRead, "ir", 1, "number of rows to preread.")
+        flags.IntVar(&amp;inLimitRead, "ilr", 0, "limited number of rows to read.")
+        flags.StringVar(&amp;inJQuery, "ijq", "", "jq expression string for input(JSON/JSONL only).")
+        flags.Var(&amp;inNull, "inull", "value(string) to convert to null on input.")
+
+        flags.BoolVar(&amp;inFlag.CSV, "icsv", false, "CSV format for input.")
+        flags.BoolVar(&amp;inFlag.LTSV, "iltsv", false, "LTSV format for input.")
+        flags.BoolVar(&amp;inFlag.JSON, "ijson", false, "JSON format for input.")
+        flags.BoolVar(&amp;inFlag.TBLN, "itbln", false, "TBLN format for input.")
+        flags.BoolVar(&amp;inFlag.WIDTH, "iwidth", false, "width specification format for input.")
+
+        flags.StringVar(&amp;outFile, "out", "", "output file name.")
+        flags.BoolVar(&amp;outWithoutGuess, "out-without-guess", false, "output without guessing (when using -out).")
+        flags.StringVar(&amp;outDelimiter, "od", ",", "field delimiter for output.")
+        flags.StringVar(&amp;outQuote, "oq", "\"", "quote character for output.")
+        flags.BoolVar(&amp;outAllQuotes, "oaq", false, "enclose all fields in quotes for output.")
+        flags.BoolVar(&amp;outUseCRLF, "ocrlf", false, "use CRLF for output. End each output line with '\\r\\n' instead of '\\n'.")
+        flags.BoolVar(&amp;outNoWrap, "onowrap", false, "do not wrap long lines(at/md only).")
+        flags.BoolVar(&amp;outHeader, "oh", false, "output column name as header.")
+        flags.StringVar(&amp;outCompression, "oz", "", "output compression format. [ gz | bz2 | zstd | lz4 | xz ]")
+        flags.Var(&amp;outNull, "onull", "value(string) to convert from null on output.")
+
+        flags.BoolVar(&amp;outFlag.CSV, "ocsv", false, "CSV format for output.")
+        flags.BoolVar(&amp;outFlag.LTSV, "oltsv", false, "LTSV format for output.")
+        flags.BoolVar(&amp;outFlag.AT, "oat", false, "ASCII Table format for output.")
+        flags.BoolVar(&amp;outFlag.MD, "omd", false, "Markdown format for output.")
+        flags.BoolVar(&amp;outFlag.VF, "ovf", false, "Vertical format for output.")
+        flags.BoolVar(&amp;outFlag.RAW, "oraw", false, "Raw format for output.")
+        flags.BoolVar(&amp;outFlag.JSON, "ojson", false, "JSON format for output.")
+        flags.BoolVar(&amp;outFlag.TBLN, "otbln", false, "TBLN format for output.")
+        flags.BoolVar(&amp;outFlag.JSONL, "ojsonl", false, "JSON lines format for output.")
+
+        if err := flags.Parse(args[1:]); err != nil </span><span class="cov0" title="0">{
+                log.Printf("ERROR: %s", err)
+                return 1
+        }</span>
+
+        <span class="cov8" title="1">if version </span><span class="cov8" title="1">{
+                fmt.Fprintf(cli.OutStream, "%s version %s\n", trdsql.AppName, trdsql.Version)
+                return 0
+        }</span>
+
+        <span class="cov8" title="1">if Debug </span><span class="cov8" title="1">{
+                trdsql.EnableDebug()
+        }</span>
+
+        <span class="cov8" title="1">cfgFile := configOpen(config)
+        cfg, err := loadConfig(cfgFile)
+        if err != nil &amp;&amp; config != "" </span><span class="cov0" title="0">{
+                log.Printf("ERROR: [%s]%s", config, err)
+                return 1
+        }</span>
+
+        <span class="cov8" title="1">if dbList </span><span class="cov8" title="1">{
+                printDBList(cli.OutStream, cfg)
+                return 0
+        }</span>
+
+        <span class="cov8" title="1">driver, dsn := getDB(cfg, cDB, cDriver, cDSN)
+
+        if analyze != "" || onlySQL != "" </span><span class="cov8" title="1">{
+                opts := trdsql.NewAnalyzeOpts()
+                opts.OutStream = cli.OutStream
+                opts = quoteOpts(opts, driver)
+                if onlySQL != "" </span><span class="cov8" title="1">{
+                        analyze = onlySQL
+                        opts.Detail = false
+                }</span>
+                <span class="cov8" title="1">opts = optsCommand(opts, os.Args)
+                if inHeader &amp;&amp; inPreRead == 1 </span><span class="cov0" title="0">{
+                        inPreRead = 2
+                }</span>
+                <span class="cov8" title="1">readOpts := trdsql.NewReadOpts(
+                        trdsql.InFormat(inputFormat(inFlag)),
+                        trdsql.InDelimiter(inDelimiter),
+                        trdsql.InHeader(inHeader),
+                        trdsql.InSkip(inSkip),
+                        trdsql.InPreRead(inPreRead),
+                        trdsql.InJQ(inJQuery),
+                )
+                if err = trdsql.Analyze(analyze, opts, readOpts); err != nil </span><span class="cov0" title="0">{
+                        log.Printf("ERROR: %s", err)
+                        return 1
+                }</span>
+
+                <span class="cov8" title="1">return 0</span>
+        }
+
+        <span class="cov8" title="1">query, err := getQuery(flags.Args(), queryFile)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("ERROR: %s", err)
+                return 1
+        }</span>
+
+        <span class="cov8" title="1">if usage || (len(query) == 0) </span><span class="cov8" title="1">{
+                Usage(flags)
+                return 2
+        }</span>
+
+        <span class="cov8" title="1">preRead := inPreRead
+        limitRead := false
+        if inLimitRead &gt; 0 </span><span class="cov0" title="0">{
+                limitRead = true
+                preRead = inLimitRead
+                if inSkip &gt; 0 </span><span class="cov0" title="0">{
+                        preRead += inSkip
+                }</span>
+                <span class="cov0" title="0">if inHeader </span><span class="cov0" title="0">{
+                        preRead++
+                }</span>
+        }
+
+        <span class="cov8" title="1">importer := trdsql.NewImporter(
+                trdsql.InFormat(inputFormat(inFlag)),
+                trdsql.InDelimiter(inDelimiter),
+                trdsql.InHeader(inHeader),
+                trdsql.InSkip(inSkip),
+                trdsql.InPreRead(preRead),
+                trdsql.InLimitRead(limitRead),
+                trdsql.InJQ(inJQuery),
+                trdsql.InNeedNULL(inNull.valid),
+                trdsql.InNULL(inNull.str),
+        )
+
+        writer := cli.OutStream
+        if outFile != "" </span><span class="cov8" title="1">{
+                writer, err = os.Create(outFile)
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Printf("%s", err)
+                        return 1
+                }</span>
+        }
+
+        <span class="cov8" title="1">outFormat := outputFormat(outFlag)
+        if outFormat == trdsql.GUESS </span><span class="cov8" title="1">{
+                if outWithoutGuess </span><span class="cov0" title="0">{
+                        outFormat = trdsql.CSV
+                }</span> else<span class="cov8" title="1"> {
+                        outFormat = outGuessFormat(outFile)
+                }</span>
+        }
+
+        <span class="cov8" title="1">if outCompression == "" &amp;&amp; !outWithoutGuess </span><span class="cov8" title="1">{
+                outCompression = outGuessCompression(outFile)
+        }</span>
+
+        <span class="cov8" title="1">writer, err = compressionWriter(writer, outCompression)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("%s", err)
+                return 1
+        }</span>
+
+        <span class="cov8" title="1">w := trdsql.NewWriter(
+                trdsql.OutFormat(outFormat),
+                trdsql.OutDelimiter(outDelimiter),
+                trdsql.OutQuote(outQuote),
+                trdsql.OutAllQuotes(outAllQuotes),
+                trdsql.OutUseCRLF(outUseCRLF),
+                trdsql.OutHeader(outHeader),
+                trdsql.OutNoWrap(outNoWrap),
+                trdsql.OutNeedNULL(outNull.valid),
+                trdsql.OutNULL(outNull.str),
+                trdsql.OutStream(writer),
+                trdsql.ErrStream(cli.ErrStream),
+        )
+        exporter := trdsql.NewExporter(w)
+
+        trd := trdsql.NewTRDSQL(importer, exporter)
+
+        if driver != "" </span><span class="cov0" title="0">{
+                trd.Driver = driver
+        }</span>
+        <span class="cov8" title="1">if dsn != "" </span><span class="cov0" title="0">{
+                trd.Dsn = dsn
+        }</span>
+
+        <span class="cov8" title="1">ctx := context.Background()
+
+        if err = trd.ExecContext(ctx, query); err != nil </span><span class="cov8" title="1">{
+                log.Printf("%s", err)
+                return 1
+        }</span>
+
+        <span class="cov8" title="1">if wc, ok := writer.(io.Closer); ok </span><span class="cov8" title="1">{
+                err = wc.Close()
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Printf("%s", err)
+                        return 1
+                }</span>
+        }
+        <span class="cov8" title="1">return 0</span>
+}
+
+// Usage is outputs usage information.
+func Usage(flags *flag.FlagSet) <span class="cov8" title="1">{
+        bold := gchalk.Bold
+        fmt.Fprintf(flags.Output(), "%s - Execute SQL queries on CSV, LTSV, JSON and TBLN.\n\n", trdsql.AppName)
+        fmt.Fprintf(flags.Output(), "%s\n", bold("Usage"))
+        fmt.Fprintf(flags.Output(), "\t%s [OPTIONS] [SQL(SELECT...)]\n\n", trdsql.AppName)
+
+        global := []string{}
+        input := []string{}
+        inputF := []string{}
+        output := []string{}
+        outputF := []string{}
+        flags.VisitAll(func(flag *flag.Flag) </span><span class="cov8" title="1">{
+                switch flag.Name[0] </span>{
+                case 'i':<span class="cov8" title="1">
+                        if isInFormat(flag.Name) </span><span class="cov8" title="1">{
+                                inputF = append(inputF, usageFlag(flag))
+                        }</span> else<span class="cov8" title="1"> {
+                                input = append(input, usageFlag(flag))
+                        }</span>
+                case 'o':<span class="cov8" title="1">
+                        if isOutFormat(flag.Name) </span><span class="cov8" title="1">{
+                                outputF = append(outputF, usageFlag(flag))
+                        }</span> else<span class="cov8" title="1"> {
+                                output = append(output, usageFlag(flag))
+                        }</span>
+                default:<span class="cov8" title="1">
+                        global = append(global, usageFlag(flag))</span>
+                }
+        })
+        <span class="cov8" title="1">fmt.Fprintf(flags.Output(), "%s\n", bold("Options:"))
+        for _, u := range global </span><span class="cov8" title="1">{
+                fmt.Fprint(flags.Output(), u, "\n")
+        }</span>
+
+        <span class="cov8" title="1">fmt.Fprintf(flags.Output(), "\n%s\n", bold("Input Formats:"))
+        for _, u := range inputF </span><span class="cov8" title="1">{
+                fmt.Fprint(flags.Output(), u, "\n")
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintf(flags.Output(), "\n%s\n", bold("Input options:"))
+        for _, u := range input </span><span class="cov8" title="1">{
+                fmt.Fprint(flags.Output(), u, "\n")
+        }</span>
+
+        <span class="cov8" title="1">fmt.Fprintf(flags.Output(), "\n%s\n", bold("Output Formats:"))
+        for _, u := range outputF </span><span class="cov8" title="1">{
+                fmt.Fprint(flags.Output(), u, "\n")
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintf(flags.Output(), "\n%s\n", bold("Output options:"))
+        for _, u := range output </span><span class="cov8" title="1">{
+                fmt.Fprint(flags.Output(), u, "\n")
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintf(flags.Output(), "\n%s\n", bold("Examples:"))
+        fmt.Fprintf(flags.Output(), "  $ trdsql \"SELECT c1,c2 FROM test.csv\"\n")
+        fmt.Fprintf(flags.Output(), "  $ trdsql -oltsv \"SELECT c1,c2 FROM test.json::items\"\n")
+        fmt.Fprintf(flags.Output(), "  $ cat test.csv | trdsql -i csv -oltsv \"SELECT c1,c2 FROM -\"\n")</span>
+}
+
+func usageFlag(f *flag.Flag) string <span class="cov8" title="1">{
+        vType, usage := flag.UnquoteUsage(f)
+        name := f.Name
+        if vType != "" </span><span class="cov8" title="1">{
+                name += " " + vType
+        }</span>
+        <span class="cov8" title="1">s := fmt.Sprintf("  -%-18s %s", name, usage)
+        if f.DefValue == "0" || f.DefValue == "1" </span><span class="cov8" title="1">{
+                s += fmt.Sprintf(" (default %v)", f.DefValue)
+        }</span> else<span class="cov8" title="1"> if f.DefValue != "" &amp;&amp; f.DefValue != "false" </span><span class="cov8" title="1">{
+                s += fmt.Sprintf(" (default %q)", f.DefValue)
+        }</span>
+        <span class="cov8" title="1">return s</span>
+}
+
+func printDBList(w io.Writer, cfg *config) <span class="cov8" title="1">{
+        for od, odb := range cfg.Database </span><span class="cov8" title="1">{
+                fmt.Fprintf(w, "%s:%s\n", od, odb.Driver)
+        }</span>
+}
+
+func quoteOpts(opts *trdsql.AnalyzeOpts, driver string) *trdsql.AnalyzeOpts <span class="cov8" title="1">{
+        if driver == "postgres" </span><span class="cov8" title="1">{
+                opts.Quote = `\"`
+        }</span>
+        <span class="cov8" title="1">return opts</span>
+}
+
+func optsCommand(opts *trdsql.AnalyzeOpts, args []string) *trdsql.AnalyzeOpts <span class="cov8" title="1">{
+        command := args[0]
+        omitFlag := false
+        for _, arg := range args[1:] </span><span class="cov8" title="1">{
+                if omitFlag </span><span class="cov8" title="1">{
+                        omitFlag = false
+                        continue</span>
+                }
+                <span class="cov8" title="1">if arg == "-a" || arg == "-A" </span><span class="cov8" title="1">{
+                        omitFlag = true
+                        continue</span>
+                }
+                <span class="cov8" title="1">if arg == "-ijq" </span><span class="cov0" title="0">{
+                        omitFlag = true
+                        continue</span>
+                }
+                <span class="cov8" title="1">if len(arg) &lt;= 1 || arg[0] != '-' </span><span class="cov8" title="1">{
+                        arg = quotedArg(arg)
+                }</span>
+                <span class="cov8" title="1">command += " " + arg</span>
+        }
+        <span class="cov8" title="1">opts.Command = command
+        return opts</span>
+}
+
+func trimQuery(query string) string <span class="cov8" title="1">{
+        return strings.TrimRight(strings.TrimSpace(query), ";")
+}</span>
+
+func getQuery(args []string, fileName string) (string, error) <span class="cov8" title="1">{
+        if fileName == "" </span><span class="cov8" title="1">{
+                return trimQuery(strings.Join(args, " ")), nil
+        }</span>
+
+        <span class="cov8" title="1">sqlByte, err := os.ReadFile(fileName)
+        if err != nil </span><span class="cov8" title="1">{
+                return "", err
+        }</span>
+        <span class="cov8" title="1">return trimQuery(string(sqlByte)), nil</span>
+}
+
+func getDB(cfg *config, cDB string, cDriver string, cDSN string) (string, string) <span class="cov8" title="1">{
+        if cDB == "" </span><span class="cov8" title="1">{
+                cDB = cfg.Db
+        }</span>
+        <span class="cov8" title="1">if Debug </span><span class="cov8" title="1">{
+                for od, odb := range cfg.Database </span><span class="cov0" title="0">{
+                        if cDB == od </span><span class="cov0" title="0">{
+                                log.Printf("&gt;[driver: %s:%s:%s]", od, odb.Driver, odb.Dsn)
+                        }</span> else<span class="cov0" title="0"> {
+                                log.Printf(" [driver: %s:%s:%s]", od, odb.Driver, odb.Dsn)
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">if cDriver != "" </span><span class="cov8" title="1">{
+                return cDriver, cDSN
+        }</span>
+        <span class="cov8" title="1">if cDSN != "" </span><span class="cov8" title="1">{
+                return "", cDSN
+        }</span>
+        <span class="cov8" title="1">if cDB != "" </span><span class="cov8" title="1">{
+                if cfg.Database[cDB].Driver == "" </span><span class="cov8" title="1">{
+                        log.Printf("ERROR: db[%s] does not found", cDB)
+                }</span> else<span class="cov8" title="1"> {
+                        return cfg.Database[cDB].Driver, cfg.Database[cDB].Dsn
+                }</span>
+        }
+        <span class="cov8" title="1">return "", ""</span>
+}
+
+var argQuote = regexp.MustCompile(`^[a-zA-Z0-9_]+$`)
+
+func quotedArg(arg string) string <span class="cov8" title="1">{
+        if argQuote.MatchString(arg) </span><span class="cov8" title="1">{
+                return arg
+        }</span>
+        <span class="cov8" title="1">return `"` + arg + `"`</span>
+}
+
+// inputFlag represents the format of the input.
+type inputFlag struct {
+        CSV   bool
+        LTSV  bool
+        JSON  bool
+        TBLN  bool
+        WIDTH bool
+}
+
+// inputFormat returns format from flag.
+func inputFormat(i inputFlag) trdsql.Format <span class="cov8" title="1">{
+        switch </span>{
+        case i.CSV:<span class="cov8" title="1">
+                return trdsql.CSV</span>
+        case i.LTSV:<span class="cov8" title="1">
+                return trdsql.LTSV</span>
+        case i.JSON:<span class="cov8" title="1">
+                return trdsql.JSON</span>
+        case i.TBLN:<span class="cov8" title="1">
+                return trdsql.TBLN</span>
+        case i.WIDTH:<span class="cov0" title="0">
+                return trdsql.WIDTH</span>
+        default:<span class="cov8" title="1">
+                return trdsql.GUESS</span>
+        }
+}
+
+func isInFormat(name string) bool <span class="cov8" title="1">{
+        switch name </span>{
+        case "ig", "icsv", "iltsv", "ijson", "itbln", "iwidth":<span class="cov8" title="1">
+                return true</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+// outputFlag represents the format of the output.
+type outputFlag struct {
+        CSV   bool
+        LTSV  bool
+        JSON  bool
+        JSONL bool
+        TBLN  bool
+        AT    bool
+        MD    bool
+        VF    bool
+        RAW   bool
+}
+
+// outFormat returns format from flag.
+func outputFormat(o outputFlag) trdsql.Format <span class="cov8" title="1">{
+        switch </span>{
+        case o.LTSV:<span class="cov8" title="1">
+                return trdsql.LTSV</span>
+        case o.JSON:<span class="cov8" title="1">
+                return trdsql.JSON</span>
+        case o.RAW:<span class="cov8" title="1">
+                return trdsql.RAW</span>
+        case o.MD:<span class="cov8" title="1">
+                return trdsql.MD</span>
+        case o.AT:<span class="cov8" title="1">
+                return trdsql.AT</span>
+        case o.VF:<span class="cov8" title="1">
+                return trdsql.VF</span>
+        case o.TBLN:<span class="cov8" title="1">
+                return trdsql.TBLN</span>
+        case o.JSONL:<span class="cov8" title="1">
+                return trdsql.JSONL</span>
+        case o.CSV:<span class="cov8" title="1">
+                return trdsql.CSV</span>
+        default:<span class="cov8" title="1">
+                return trdsql.GUESS</span>
+        }
+}
+
+func isOutFormat(name string) bool <span class="cov8" title="1">{
+        switch name </span>{
+        case "ocsv", "oltsv", "ojson", "ojsonl", "otbln", "oat", "omd", "ovf", "oraw":<span class="cov8" title="1">
+                return true</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+func outGuessFormat(fileName string) trdsql.Format <span class="cov8" title="1">{
+        for </span><span class="cov8" title="1">{
+                dotExt := filepath.Ext(fileName)
+                if dotExt == "" </span><span class="cov8" title="1">{
+                        return trdsql.CSV
+                }</span>
+                <span class="cov8" title="1">ext := strings.ToUpper(strings.TrimLeft(dotExt, "."))
+                switch ext </span>{
+                case "CSV":<span class="cov8" title="1">
+                        return trdsql.CSV</span>
+                case "LTSV":<span class="cov8" title="1">
+                        return trdsql.LTSV</span>
+                case "JSON":<span class="cov8" title="1">
+                        return trdsql.JSON</span>
+                case "TBLN":<span class="cov8" title="1">
+                        return trdsql.TBLN</span>
+                case "RAW":<span class="cov8" title="1">
+                        return trdsql.RAW</span>
+                case "MD":<span class="cov8" title="1">
+                        return trdsql.MD</span>
+                case "AT":<span class="cov8" title="1">
+                        return trdsql.AT</span>
+                case "VF":<span class="cov8" title="1">
+                        return trdsql.VF</span>
+                case "JSONL":<span class="cov8" title="1">
+                        return trdsql.JSONL</span>
+                }
+                <span class="cov8" title="1">fileName = fileName[0 : len(fileName)-len(dotExt)]</span>
+        }
+}
+
+func outGuessCompression(fileName string) string <span class="cov8" title="1">{
+        dotExt := filepath.Ext(fileName)
+        ext := strings.ToLower(strings.TrimLeft(dotExt, "."))
+        switch ext </span>{
+        case "gz":<span class="cov8" title="1">
+                return "gzip"</span>
+        case "bz2":<span class="cov8" title="1">
+                return "bzip2"</span>
+        case "zst":<span class="cov8" title="1">
+                return "zstd"</span>
+        case "lz4":<span class="cov8" title="1">
+                return "lz4"</span>
+        case "xz":<span class="cov8" title="1">
+                return "xz"</span>
+        default:<span class="cov8" title="1">
+                return ""</span>
+        }
+}
+
+func compressionWriter(w io.Writer, compression string) (io.Writer, error) <span class="cov8" title="1">{
+        switch strings.ToLower(compression) </span>{
+        case "gz", "gzip":<span class="cov8" title="1">
+                return gzip.NewWriter(w), nil</span>
+        case "bz2", "bzip2":<span class="cov8" title="1">
+                return bzip2.NewWriter(w, &amp;bzip2.WriterConfig{})</span>
+        case "zst", "zstd":<span class="cov8" title="1">
+                return zstd.NewWriter(w)</span>
+        case "lz4":<span class="cov8" title="1">
+                return lz4.NewWriter(w), nil</span>
+        case "xz":<span class="cov8" title="1">
+                return xz.NewWriter(w)</span>
+        default:<span class="cov8" title="1">
+                return w, nil</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package cmd
+
+import (
+        "encoding/json"
+        "errors"
+        "fmt"
+        "io"
+        "log"
+        "os"
+        "path/filepath"
+        "runtime"
+
+        "github.com/noborus/trdsql"
+)
+
+// ErrNoFile is returned when there is no file.
+var ErrNoFile = errors.New("no file")
+
+type database struct {
+        Driver string `json:"driver"`
+        Dsn    string `json:"dsn"`
+}
+
+type config struct {
+        Db       string              `json:"db"`
+        Database map[string]database `json:"database"`
+}
+
+func configOpen(config string) io.Reader <span class="cov8" title="1">{
+        var fileName string
+        switch </span>{
+        case config != "":<span class="cov8" title="1">
+                fileName = config</span>
+        case runtime.GOOS == "windows":<span class="cov0" title="0">
+                fileName = filepath.Join(os.Getenv("APPDATA"), trdsql.AppName, "config.json")</span>
+        default:<span class="cov8" title="1">
+                fileName = filepath.Join(os.Getenv("HOME"), ".config", trdsql.AppName, "config.json")</span>
+        }
+        <span class="cov8" title="1">cfg, err := os.Open(fileName)
+        if err != nil </span><span class="cov8" title="1">{
+                if Debug </span><span class="cov8" title="1">{
+                        log.Printf("configOpen: %s", err.Error())
+                }</span>
+                <span class="cov8" title="1">return nil</span>
+        }
+        <span class="cov0" title="0">if Debug </span><span class="cov0" title="0">{
+                log.Printf("config found: %s", fileName)
+        }</span>
+        <span class="cov0" title="0">return cfg</span>
+}
+
+func loadConfig(conf io.Reader) (*config, error) <span class="cov8" title="1">{
+        var cfg config
+        if conf == nil </span><span class="cov8" title="1">{
+                return &amp;cfg, ErrNoFile
+        }</span>
+        <span class="cov8" title="1">err := json.NewDecoder(conf).Decode(&amp;cfg)
+        if err != nil </span><span class="cov8" title="1">{
+                return &amp;cfg, fmt.Errorf("config error: %w", err)
+        }</span>
+        <span class="cov8" title="1">return &amp;cfg, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package trdsql
+
+import (
+        "context"
+        "database/sql"
+        "errors"
+        "fmt"
+        "io"
+        "log"
+        "strings"
+
+        // MySQL driver.
+        _ "github.com/go-sql-driver/mysql"
+
+        // PostgreSQL driver.
+        _ "github.com/lib/pq"
+
+        // SQLite3 driver.
+        _ "github.com/mattn/go-sqlite3"
+        // SQlite3 extension library.
+        sqlite3_stdlib "github.com/multiprocessio/go-sqlite3-stdlib"
+)
+
+var (
+        // ErrNoTransaction is returned if SQL is executed when a transaction has not started.
+        // SQL must be executed within a transaction.
+        ErrNoTransaction = errors.New("transaction has not been started")
+        // ErrNilReader is returned by Set reader of the specified file is nil error.
+        ErrNilReader = errors.New("nil reader")
+        // ErrInvalidNames is returned by Set if invalid names(number of columns is 0).
+        ErrInvalidNames = errors.New("invalid names")
+        // ErrInvalidTypes is returned by Set if invalid column types (does not match the number of column names).
+        ErrInvalidTypes = errors.New("invalid types")
+        // ErrNoStatement is returned by no SQL statement.
+        ErrNoStatement = errors.New("no SQL statement")
+)
+
+// DB represents database information.
+type DB struct {
+        // driver holds the sql driver as a string.
+        driver string
+        // dsn holds dsn of sql as a character string.
+        dsn string
+        // quote is the quote character(s) that varies depending on the sql driver.
+        // PostgreSQL is ("), sqlite3 and mysql is (`).
+        quote string
+        // maxBulk is the maximum number of bundles for bulk insert.
+        // The number of columns x rows is less than maxBulk.
+        maxBulk int
+        // *sql.DB represents the database connection.
+        *sql.DB
+        // Tx represents a database transaction.
+        Tx *sql.Tx
+        // importCount represents the number that is incremented to identify imported files.
+        importCount int
+}
+
+func init() <span class="cov8" title="1">{
+        // Enable sqlite3 extensions.
+        // It can be used by setting the driver to "sqlite3_ext".
+        sqlite3_stdlib.Register("sqlite3_ext")
+}</span>
+
+// Connect is connects to the database.
+// Currently supported drivers are sqlite3, mysql, postgres.
+// Set quote character and maxBulk depending on the driver type.
+func Connect(driver, dsn string) (*DB, error) <span class="cov8" title="1">{
+        sqlDB, err := sql.Open(driver, dsn)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">db := &amp;DB{
+                DB:     sqlDB,
+                driver: driver,
+                dsn:    dsn,
+        }
+        debug.Printf("driver: %s, dsn: %s", driver, dsn)
+
+        switch driver </span>{
+        case "sqlite3", "sqlite3_ext":<span class="cov8" title="1">
+                db.quote = "`"
+                db.maxBulk = 500</span>
+        case "mysql":<span class="cov8" title="1">
+                db.quote = "`"
+                db.maxBulk = 1000</span>
+        case "postgres":<span class="cov8" title="1">
+                db.quote = "\""</span>
+        }
+
+        <span class="cov8" title="1">return db, nil</span>
+}
+
+// Disconnect is disconnect the database.
+func (db *DB) Disconnect() error <span class="cov8" title="1">{
+        return db.Close()
+}</span>
+
+// CreateTable is create a (temporary) table in the database.
+// The arguments are the table name, column name, column type, and temporary flag.
+func (db *DB) CreateTable(tableName string, columnNames []string, columnTypes []string, isTemporary bool) error <span class="cov8" title="1">{
+        return db.CreateTableContext(context.Background(), tableName, columnNames, columnTypes, isTemporary)
+}</span>
+
+// CreateTableContext is create a (temporary) table in the database.
+// The arguments are the table name, column name, column type, and temporary flag.
+func (db *DB) CreateTableContext(ctx context.Context, tableName string, columnNames []string, columnTypes []string, isTemporary bool) error <span class="cov8" title="1">{
+        if db.Tx == nil </span><span class="cov0" title="0">{
+                return ErrNoTransaction
+        }</span>
+        <span class="cov8" title="1">if len(columnNames) == 0 </span><span class="cov8" title="1">{
+                return ErrInvalidNames
+        }</span>
+        <span class="cov8" title="1">if len(columnNames) != len(columnTypes) </span><span class="cov8" title="1">{
+                return ErrInvalidTypes
+        }</span>
+
+        <span class="cov8" title="1">query := db.queryCreateTable(tableName, columnNames, columnTypes, isTemporary)
+        debug.Printf(query)
+        _, err := db.Tx.ExecContext(ctx, query)
+        return err</span>
+}
+
+func (db *DB) queryCreateTable(tableName string, columnNames []string, columnTypes []string, isTemporary bool) string <span class="cov8" title="1">{
+        var buf strings.Builder
+        if isTemporary </span><span class="cov8" title="1">{
+                buf.WriteString("CREATE TEMPORARY TABLE ")
+        }</span> else<span class="cov8" title="1"> {
+                buf.WriteString("CREATE TABLE ")
+        }</span>
+        <span class="cov8" title="1">buf.WriteString(tableName)
+        buf.WriteString(" ( ")
+        buf.WriteString(db.QuotedName(columnNames[0]))
+        buf.WriteString(" ")
+        buf.WriteString(columnTypes[0])
+        for i, columnName := range columnNames[1:] </span><span class="cov8" title="1">{
+                buf.WriteString(", ")
+                buf.WriteString(db.QuotedName(columnName))
+                buf.WriteString(" ")
+                buf.WriteString(columnTypes[i+1])
+        }</span>
+        <span class="cov8" title="1">buf.WriteString(" );")
+        return buf.String()</span>
+}
+
+// importTable represents the table data to be imported.
+type importTable struct {
+        tableName string
+        columns   []string
+        row       []interface{}
+        maxCap    int
+        lastCount int
+        count     int
+}
+
+// Import is imports data into a table.
+func (db *DB) Import(tableName string, columnNames []string, reader Reader) error <span class="cov8" title="1">{
+        return db.ImportContext(context.Background(), tableName, columnNames, reader)
+}</span>
+
+// ImportContext is imports data into a table.
+func (db *DB) ImportContext(ctx context.Context, tableName string, columnNames []string, reader Reader) error <span class="cov8" title="1">{
+        if db.Tx == nil </span><span class="cov0" title="0">{
+                return ErrNoTransaction
+        }</span>
+        <span class="cov8" title="1">if reader == nil </span><span class="cov8" title="1">{
+                return ErrNilReader
+        }</span>
+
+        <span class="cov8" title="1">columns := make([]string, len(columnNames))
+        for i := range columnNames </span><span class="cov8" title="1">{
+                columns[i] = db.QuotedName(columnNames[i])
+        }</span>
+
+        <span class="cov8" title="1">row := make([]interface{}, len(columnNames))
+        table := &amp;importTable{
+                tableName: tableName,
+                columns:   columns,
+                row:       row,
+                lastCount: 0,
+                count:     0,
+        }
+
+        if db.driver == "postgres" </span><span class="cov0" title="0">{
+                return db.copyImport(ctx, table, reader)
+        }</span>
+        <span class="cov8" title="1">return db.insertImport(ctx, table, reader)</span>
+}
+
+// copyImport adds rows to a table with the COPY clause (PostgreSQL only).
+func (db *DB) copyImport(ctx context.Context, table *importTable, reader Reader) error <span class="cov0" title="0">{
+        query := queryCopy(table)
+        debug.Printf(query)
+
+        stmt, err := db.Tx.PrepareContext(ctx, query)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("COPY prepare: %w", err)
+        }</span>
+        <span class="cov0" title="0">defer db.stmtClose(stmt)
+
+        preReadRows := reader.PreReadRow()
+        for _, row := range preReadRows </span><span class="cov0" title="0">{
+                if row == nil </span><span class="cov0" title="0">{
+                        break</span>
+                }
+                <span class="cov0" title="0">if _, err = stmt.ExecContext(ctx, row...); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+
+        <span class="cov0" title="0">for </span><span class="cov0" title="0">{
+                table.row, err = reader.ReadRow(table.row)
+                if err != nil </span><span class="cov0" title="0">{
+                        if errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
+                                break</span>
+                        }
+                        <span class="cov0" title="0">return fmt.Errorf("COPY read: %w", err)</span>
+                }
+                // Skip when empty read.
+                <span class="cov0" title="0">if len(table.row) == 0 </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov0" title="0">if _, err = stmt.ExecContext(ctx, table.row...); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+
+        <span class="cov0" title="0">_, err = stmt.ExecContext(ctx)
+        return err</span>
+}
+
+// queryCopy constructs a SQL COPY statement.
+func queryCopy(table *importTable) string <span class="cov0" title="0">{
+        var buf strings.Builder
+        buf.WriteString("COPY ")
+        buf.WriteString(table.tableName)
+        buf.WriteString(" (")
+        buf.WriteString(table.columns[0])
+        for _, column := range table.columns[1:] </span><span class="cov0" title="0">{
+                buf.WriteString(", ")
+                buf.WriteString(column)
+        }</span>
+        <span class="cov0" title="0">buf.WriteString(") FROM STDIN;")
+        return buf.String()</span>
+}
+
+// insertImport adds a row to a table with an INSERT clause.
+// Insert multiple rows by bulk insert.
+func (db *DB) insertImport(ctx context.Context, table *importTable, reader Reader) error <span class="cov8" title="1">{
+        var err error
+        var stmt *sql.Stmt
+        defer db.stmtClose(stmt)
+
+        table.maxCap = (db.maxBulk / len(table.row)) * len(table.row)
+        bulk := make([]interface{}, 0, table.maxCap)
+
+        preRows := reader.PreReadRow()
+        preRowNum := len(preRows)
+        preCount := 0
+        for eof := false; !eof; </span><span class="cov8" title="1">{
+                if preCount &lt; preRowNum </span><span class="cov8" title="1">{
+                        // PreRead
+                        for preCount &lt; preRowNum </span><span class="cov8" title="1">{
+                                row := preRows[preCount]
+                                bulk = append(bulk, row...)
+                                table.count++
+                                preCount++
+                                if (table.count * len(table.row)) &gt; table.maxCap </span><span class="cov0" title="0">{
+                                        break</span>
+                                }
+                        }
+                } else<span class="cov8" title="1"> {
+                        // Read
+                        bulk, err = bulkPush(ctx, table, reader, bulk)
+                        if err != nil </span><span class="cov8" title="1">{
+                                if !errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
+                                        return fmt.Errorf("bulk read: %w", err)
+                                }</span>
+                                <span class="cov8" title="1">eof = true
+                                if len(bulk) == 0 </span><span class="cov8" title="1">{
+                                        return nil
+                                }</span>
+                        }
+                }
+
+                <span class="cov8" title="1">stmt, err = db.bulkStmtOpen(ctx, table, stmt)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov8" title="1">if _, err := stmt.ExecContext(ctx, bulk...); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov8" title="1">bulk = bulk[:0]
+                table.count = 0</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (db *DB) stmtClose(stmt *sql.Stmt) <span class="cov8" title="1">{
+        if stmt == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">if err := stmt.Close(); err != nil </span><span class="cov0" title="0">{
+                log.Printf("ERROR: stmtClose:%s", err)
+        }</span>
+}
+
+func bulkPush(ctx context.Context, table *importTable, input Reader, bulk []interface{}) ([]interface{}, error) <span class="cov8" title="1">{
+        for (table.count * len(table.row)) &lt; table.maxCap </span><span class="cov8" title="1">{
+                row, err := input.ReadRow(table.row)
+                if err != nil </span><span class="cov8" title="1">{
+                        return bulk, err
+                }</span>
+                // Skip when empty read.
+                <span class="cov8" title="1">if len(row) == 0 </span><span class="cov8" title="1">{
+                        continue</span>
+                }
+
+                <span class="cov8" title="1">bulk = append(bulk, row...)
+                table.count++
+                select </span>{
+                case &lt;-ctx.Done():<span class="cov0" title="0">
+                        return nil, ctx.Err()</span>
+                default:<span class="cov8" title="1"></span>
+                }
+        }
+        <span class="cov8" title="1">return bulk, nil</span>
+}
+
+func (db *DB) bulkStmtOpen(ctx context.Context, table *importTable, stmt *sql.Stmt) (*sql.Stmt, error) <span class="cov8" title="1">{
+        if table.lastCount == table.count </span><span class="cov8" title="1">{
+                return stmt, nil
+        }</span>
+        <span class="cov8" title="1">db.stmtClose(stmt)
+        stmt, err := db.insertPrepare(ctx, table)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">table.lastCount = table.count
+        return stmt, nil</span>
+}
+
+func (db *DB) insertPrepare(ctx context.Context, table *importTable) (*sql.Stmt, error) <span class="cov8" title="1">{
+        query := queryInsert(table)
+        debug.Printf(query)
+
+        stmt, err := db.Tx.PrepareContext(ctx, query)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("INSERT Prepare: %s:%w", query, err)
+        }</span>
+        <span class="cov8" title="1">return stmt, nil</span>
+}
+
+// queryInsert constructs a SQL INSERT statement.
+func queryInsert(table *importTable) string <span class="cov8" title="1">{
+        var buf strings.Builder
+        buf.WriteString("INSERT INTO ")
+        buf.WriteString(table.tableName)
+        buf.WriteString(" (")
+        buf.WriteString(table.columns[0])
+        for _, column := range table.columns[1:] </span><span class="cov8" title="1">{
+                buf.WriteString(", ")
+                buf.WriteString(column)
+        }</span>
+        <span class="cov8" title="1">buf.WriteString(") VALUES ")
+        buf.WriteString("(")
+        buf.WriteString("?")
+        for i := 1; i &lt; len(table.columns); i++ </span><span class="cov8" title="1">{
+                buf.WriteString(",?")
+        }</span>
+        <span class="cov8" title="1">buf.WriteString(")")
+        for i := 1; i &lt; table.count; i++ </span><span class="cov8" title="1">{
+                buf.WriteString(",(")
+                buf.WriteString("?")
+                for j := 1; j &lt; len(table.columns); j++ </span><span class="cov8" title="1">{
+                        buf.WriteString(",?")
+                }</span>
+                <span class="cov8" title="1">buf.WriteString(")")</span>
+        }
+        <span class="cov8" title="1">buf.WriteString(";")
+        return buf.String()</span>
+}
+
+// QuotedName returns the table name quoted.
+// Returns as is, if already quoted.
+func (db *DB) QuotedName(orgName string) string <span class="cov8" title="1">{
+        if orgName == "" </span><span class="cov0" title="0">{
+                return ""
+        }</span>
+        <span class="cov8" title="1">if orgName[0] == db.quote[0] </span><span class="cov8" title="1">{
+                return orgName
+        }</span>
+
+        <span class="cov8" title="1">var buf strings.Builder
+        buf.WriteString(db.quote)
+        buf.WriteString(orgName)
+        buf.WriteString(db.quote)
+        return buf.String()</span>
+}
+
+// Select is executes SQL select statements.
+func (db *DB) Select(query string) (*sql.Rows, error) <span class="cov8" title="1">{
+        return db.SelectContext(context.Background(), query)
+}</span>
+
+// SelectContext is executes SQL select statements with context.
+// SelectContext is a wrapper for QueryContext.
+func (db *DB) SelectContext(ctx context.Context, query string) (*sql.Rows, error) <span class="cov8" title="1">{
+        if db.Tx == nil </span><span class="cov8" title="1">{
+                return nil, ErrNoTransaction
+        }</span>
+
+        <span class="cov8" title="1">query = strings.TrimSpace(query)
+        if query == "" </span><span class="cov8" title="1">{
+                return nil, ErrNoStatement
+        }</span>
+        <span class="cov8" title="1">debug.Printf(query)
+
+        rows, err := db.Tx.QueryContext(ctx, query)
+        if err != nil </span><span class="cov8" title="1">{
+                return rows, fmt.Errorf("%w [%s]", err, query)
+        }</span>
+        <span class="cov8" title="1">return rows, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package trdsql
+
+import "log"
+
+// debugT is a type of debug flag.
+type debugT bool
+
+// debug is a flag for detailed output.
+var debug = debugT(false)
+
+// EnableDebug is enable verbose output for debug.
+func EnableDebug() <span class="cov8" title="1">{
+        debug = true
+}</span>
+
+func (d debugT) Printf(format string, args ...interface{}) <span class="cov8" title="1">{
+        if d </span><span class="cov8" title="1">{
+                log.Printf(format, args...)
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package trdsql
+
+import (
+        "context"
+        "log"
+)
+
+// Exporter is the interface for processing query results.
+// Exporter executes SQL and outputs to Writer.
+type Exporter interface {
+        Export(db *DB, query string) error
+        ExportContext(ctx context.Context, db *DB, query string) error
+}
+
+// WriteFormat represents a structure that satisfies Exporter.
+type WriteFormat struct {
+        Writer
+}
+
+// NewExporter returns trdsql default Exporter.
+func NewExporter(writer Writer) *WriteFormat <span class="cov8" title="1">{
+        return &amp;WriteFormat{
+                Writer: writer,
+        }
+}</span>
+
+// Export is execute SQL(Select) and the result is written out by the writer.
+// Export is called from Exec.
+func (e *WriteFormat) Export(db *DB, query string) error <span class="cov8" title="1">{
+        ctx := context.Background()
+        return e.ExportContext(ctx, db, query)
+}</span>
+
+// ExportContext is execute SQL(Select) and the result is written out by the writer.
+// ExportContext is called from ExecContext.
+func (e *WriteFormat) ExportContext(ctx context.Context, db *DB, query string) error <span class="cov8" title="1">{
+        rows, err := db.SelectContext(ctx, query)
+        if err != nil </span><span class="cov8" title="1">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">columns, err := rows.Columns()
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
+                if err = rows.Close(); err != nil </span><span class="cov0" title="0">{
+                        log.Printf("ERROR: close:%s", err)
+                }</span>
+        }()
+
+        <span class="cov8" title="1">values := make([]interface{}, len(columns))
+        scanArgs := make([]interface{}, len(columns))
+        for i := range values </span><span class="cov8" title="1">{
+                scanArgs[i] = &amp;values[i]
+        }</span>
+
+        <span class="cov8" title="1">columnTypes, err := rows.ColumnTypes()
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">types := make([]string, len(columns))
+        for i, ct := range columnTypes </span><span class="cov8" title="1">{
+                types[i] = ct.DatabaseTypeName()
+        }</span>
+
+        <span class="cov8" title="1">if err := e.Writer.PreWrite(columns, types); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">for rows.Next() </span><span class="cov8" title="1">{
+                select </span>{
+                case &lt;-ctx.Done():<span class="cov0" title="0"> // cancellation
+                        return ctx.Err()</span>
+                default:<span class="cov8" title="1"></span>
+                }
+
+                <span class="cov8" title="1">if err := rows.Scan(scanArgs...); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov8" title="1">if err := e.Writer.WriteRow(values, columns); err != nil </span><span class="cov8" title="1">{
+                        return err
+                }</span>
+        }
+        <span class="cov8" title="1">if err := rows.Err(); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">return e.Writer.PostWrite()</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package trdsql
+
+import (
+        "bufio"
+        "bytes"
+        "compress/bzip2"
+        "compress/gzip"
+        "context"
+        "errors"
+        "fmt"
+        "io"
+        "log"
+        "os"
+        "os/user"
+        "path/filepath"
+        "regexp"
+        "strconv"
+        "strings"
+
+        "github.com/klauspost/compress/zstd"
+        "github.com/pierrec/lz4"
+        "github.com/ulikunitz/xz"
+)
+
+var (
+        // ErrInvalidColumn is returned if invalid column.
+        ErrInvalidColumn = errors.New("invalid column")
+        // ErrNoReader is returned when there is no reader.
+        ErrNoReader = errors.New("no reader")
+        // ErrUnknownFormat is returned if the format is unknown.
+        ErrUnknownFormat = errors.New("unknown format")
+        // ErrNoRows returned when there are no rows.
+        ErrNoRows = errors.New("no rows")
+        // ErrUnableConvert is returned if it cannot be converted to a table.
+        ErrUnableConvert = errors.New("unable to convert")
+        // ErrNoMatchFound is returned if no match is found.
+        ErrNoMatchFound = errors.New("no match found")
+        // ErrNonDefinition is returned when there is no definition.
+        ErrNonDefinition = errors.New("no definition")
+)
+
+// Importer is the interface import data into the database.
+// Importer parses sql query to decide which file to Import.
+// Therefore, the reader does not receive it directly.
+type Importer interface {
+        Import(db *DB, query string) (string, error)
+        ImportContext(ctx context.Context, db *DB, query string) (string, error)
+}
+
+// ReadFormat represents a structure that satisfies the Importer.
+type ReadFormat struct {
+        *ReadOpts
+}
+
+// NewImporter returns trdsql default Importer.
+// The argument is an option of Functional Option Pattern.
+//
+// usage:
+//
+//        trdsql.NewImporter(
+//                trdsql.InFormat(trdsql.CSV),
+//                trdsql.InHeader(true),
+//                trdsql.InDelimiter(";"),
+//        )
+func NewImporter(options ...ReadOpt) *ReadFormat <span class="cov8" title="1">{
+        readOpts := NewReadOpts(options...)
+        return &amp;ReadFormat{
+                ReadOpts: readOpts,
+        }
+}</span>
+
+// DefaultDBType is default type.
+const DefaultDBType = "text"
+
+// Import is parses the SQL statement and imports one or more tables.
+// Import is called from Exec.
+// Return the rewritten SQL and error.
+// No error is returned if there is no table to import.
+func (i *ReadFormat) Import(db *DB, query string) (string, error) <span class="cov8" title="1">{
+        ctx := context.Background()
+        return i.ImportContext(ctx, db, query)
+}</span>
+
+// ImportContext is parses the SQL statement and imports one or more tables.
+// ImportContext is called from ExecContext.
+// Return the rewritten SQL and error.
+// No error is returned if there is no table to import.
+func (i *ReadFormat) ImportContext(ctx context.Context, db *DB, query string) (string, error) <span class="cov8" title="1">{
+        parsedQuery := SQLFields(query)
+        tables, tableIdx := TableNames(parsedQuery)
+        if len(tables) == 0 </span><span class="cov8" title="1">{
+                // without FROM clause. ex. SELECT 1+1;
+                debug.Printf("table not found\n")
+                return query, nil
+        }</span>
+
+        <span class="cov8" title="1">for fileName := range tables </span><span class="cov8" title="1">{
+                tableName, err := ImportFileContext(ctx, db, fileName, i.ReadOpts)
+                if err != nil </span><span class="cov8" title="1">{
+                        return query, err
+                }</span>
+                <span class="cov8" title="1">if len(tableName) &gt; 0 </span><span class="cov8" title="1">{
+                        tables[fileName] = tableName
+                }</span>
+        }
+
+        // replace table names in query with their quoted values
+        <span class="cov8" title="1">for _, idx := range tableIdx </span><span class="cov8" title="1">{
+                if table, ok := tables[parsedQuery[idx]]; ok </span><span class="cov8" title="1">{
+                        parsedQuery[idx] = table
+                }</span>
+        }
+
+        // reconstruct the query with quoted table names
+        <span class="cov8" title="1">query = strings.Join(parsedQuery, "")
+        return query, nil</span>
+}
+
+// TableNames returns a map of table names
+// that may be tables by a simple SQL parser
+// from the query string of the argument,
+// along with the locations within the parsed
+// query where those table names were found.
+func TableNames(parsedQuery []string) (map[string]string, []int) <span class="cov8" title="1">{
+        tables := make(map[string]string)
+        tableIdx := []int{}
+        tableFlag := false
+        frontFlag := false
+        debug.Printf("[%s]", strings.Join(parsedQuery, "]["))
+        for i, w := range parsedQuery </span><span class="cov8" title="1">{
+                switch </span>{
+                case strings.Contains(" \t\r\n;=", w):<span class="cov8" title="1"> // nolint // Because each character is parsed by SQLFields.
+                        continue</span>
+                case strings.EqualFold(w, "FROM"),
+                        strings.EqualFold(w, "JOIN"),
+                        strings.EqualFold(w, "TABLE"):<span class="cov8" title="1">
+                        tableFlag = true
+                        frontFlag = true</span>
+                case isSQLKeyWords(w):<span class="cov8" title="1">
+                        tableFlag = false</span>
+                case w == ",":<span class="cov8" title="1">
+                        frontFlag = true</span>
+                default:<span class="cov8" title="1">
+                        if tableFlag &amp;&amp; frontFlag </span><span class="cov8" title="1">{
+                                if w[len(w)-1] == ')' </span><span class="cov0" title="0">{
+                                        w = w[:len(w)-1]
+                                }</span>
+                                <span class="cov8" title="1">if !isSQLKeyWords(w) </span><span class="cov8" title="1">{
+                                        tables[w] = w
+                                        tableIdx = append(tableIdx, i)
+                                }</span>
+                        }
+                        <span class="cov8" title="1">frontFlag = false</span>
+                }
+        }
+        <span class="cov8" title="1">return tables, tableIdx</span>
+}
+
+// SQLFields returns an array of string fields
+// (interpreting quotes) from the argument query.
+func SQLFields(query string) []string <span class="cov8" title="1">{
+        parsed := []string{}
+        buf := ""
+        var singleQuoted, doubleQuoted, backQuote bool
+        for _, r := range query </span><span class="cov8" title="1">{
+                switch r </span>{
+                case ' ', '\t', '\r', '\n', ',', ';', '=', '(', ')':<span class="cov8" title="1">
+                        if !singleQuoted &amp;&amp; !doubleQuoted &amp;&amp; !backQuote </span><span class="cov8" title="1">{
+                                if buf != "" </span><span class="cov8" title="1">{
+                                        parsed = append(parsed, buf)
+                                        buf = ""
+                                }</span>
+                                <span class="cov8" title="1">parsed = append(parsed, string(r))</span>
+                        } else<span class="cov8" title="1"> {
+                                buf += string(r)
+                        }</span>
+                        <span class="cov8" title="1">continue</span>
+                case '\'':<span class="cov8" title="1">
+                        if !doubleQuoted &amp;&amp; !backQuote </span><span class="cov8" title="1">{
+                                singleQuoted = !singleQuoted
+                        }</span>
+                case '"':<span class="cov8" title="1">
+                        if !singleQuoted &amp;&amp; !backQuote </span><span class="cov8" title="1">{
+                                doubleQuoted = !doubleQuoted
+                        }</span>
+                case '`':<span class="cov8" title="1">
+                        if !singleQuoted &amp;&amp; !doubleQuoted </span><span class="cov8" title="1">{
+                                backQuote = !backQuote
+                        }</span>
+                }
+                <span class="cov8" title="1">buf += string(r)</span>
+        }
+        <span class="cov8" title="1">if len(buf) &gt; 0 </span><span class="cov8" title="1">{
+                parsed = append(parsed, buf)
+        }</span>
+        <span class="cov8" title="1">return parsed</span>
+}
+
+func isSQLKeyWords(str string) bool <span class="cov8" title="1">{
+        switch strings.ToUpper(str) </span>{
+        case "WHERE", "GROUP", "HAVING", "WINDOW", "UNION", "ORDER", "LIMIT", "OFFSET", "FETCH",
+                "FOR", "LEFT", "RIGHT", "CROSS", "INNER", "FULL", "LATERAL", "(SELECT":<span class="cov8" title="1">
+                return true</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+// ImportFile is imports a file.
+// Return the quoted table name and error.
+// Do not import if file not found (no error).
+// Wildcards can be passed as fileName.
+func ImportFile(db *DB, fileName string, readOpts *ReadOpts) (string, error) <span class="cov8" title="1">{
+        return ImportFileContext(context.Background(), db, fileName, readOpts)
+}</span>
+
+// ImportFileContext is imports a file.
+// Return the quoted table name and error.
+// Do not import if file not found (no error).
+// Wildcards can be passed as fileName.
+func ImportFileContext(ctx context.Context, db *DB, fileName string, readOpts *ReadOpts) (string, error) <span class="cov8" title="1">{
+        opts, fileName := GuessOpts(readOpts, fileName)
+        db.importCount++
+        file, err := importFileOpen(fileName)
+        if err != nil </span><span class="cov8" title="1">{
+                debug.Printf("%s\n", err)
+                return "", nil
+        }</span>
+
+        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
+                if deferr := file.Close(); deferr != nil </span><span class="cov0" title="0">{
+                        log.Printf("file close:%s", deferr)
+                }</span>
+        }()
+
+        <span class="cov8" title="1">reader, err := NewReader(file, opts)
+        if err != nil </span><span class="cov8" title="1">{
+                return "", err
+        }</span>
+
+        <span class="cov8" title="1">tableName := db.QuotedName(fileName)
+        if opts.InJQuery != "" </span><span class="cov8" title="1">{
+                tableName = db.QuotedName(fileName + "::" + "jq" + strconv.Itoa(db.importCount))
+        }</span>
+
+        <span class="cov8" title="1">columnNames, err := reader.Names()
+        if err != nil </span><span class="cov0" title="0">{
+                if !errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
+                        return tableName, err
+                }</span>
+                <span class="cov0" title="0">debug.Printf("EOF reached before argument number of rows")</span>
+        }
+        <span class="cov8" title="1">columnTypes, err := reader.Types()
+        if err != nil </span><span class="cov0" title="0">{
+                if !errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
+                        return tableName, err
+                }</span>
+                <span class="cov0" title="0">debug.Printf("EOF reached before argument number of rows")</span>
+        }
+        <span class="cov8" title="1">debug.Printf("Column Names: [%v]", strings.Join(columnNames, ","))
+        debug.Printf("Column Types: [%v]", strings.Join(columnTypes, ","))
+
+        if err := db.CreateTableContext(ctx, tableName, columnNames, columnTypes, opts.IsTemporary); err != nil </span><span class="cov0" title="0">{
+                return tableName, err
+        }</span>
+
+        <span class="cov8" title="1">return tableName, db.ImportContext(ctx, tableName, columnNames, reader)</span>
+}
+
+// GuessOpts guesses ReadOpts from the file name and sets it.
+func GuessOpts(readOpts *ReadOpts, fileName string) (*ReadOpts, string) <span class="cov8" title="1">{
+        if _, err := os.Stat(fileName); err != nil </span><span class="cov8" title="1">{
+                if idx := strings.Index(fileName, "::"); idx != -1 </span><span class="cov8" title="1">{
+                        // jq expression.
+                        readOpts.InJQuery = fileName[idx+2:]
+                        fileName = fileName[:idx]
+                }</span>
+        }
+
+        // If the option -ijq is specified, it is assumed to be json(only for guess).
+        <span class="cov8" title="1">if readOpts.InJQuery != "" &amp;&amp; readOpts.InFormat == GUESS </span><span class="cov8" title="1">{
+                readOpts.InFormat = JSON
+        }</span>
+
+        <span class="cov8" title="1">if readOpts.InFormat != GUESS </span><span class="cov8" title="1">{
+                readOpts.realFormat = readOpts.InFormat
+                return readOpts, fileName
+        }</span>
+
+        <span class="cov8" title="1">format := guessFormat(fileName)
+        readOpts.realFormat = format
+        debug.Printf("Guess file type as %s: [%s]", readOpts.realFormat, fileName)
+        return readOpts, fileName</span>
+}
+
+// guessFormat is guess format from the file name extension.
+// Format extensions are searched recursively to remove
+// compression extensions such as .gz.
+func guessFormat(fileName string) Format <span class="cov8" title="1">{
+        fileName = strings.TrimRight(fileName, "\"'`")
+        for </span><span class="cov8" title="1">{
+                dotExt := filepath.Ext(fileName)
+                if dotExt == "" </span><span class="cov8" title="1">{
+                        debug.Printf("Set in CSV because the extension is unknown: [%s]", fileName)
+                        return CSV
+                }</span>
+                <span class="cov8" title="1">ext := strings.ToUpper(strings.TrimLeft(dotExt, "."))
+                switch ext </span>{
+                case "CSV":<span class="cov8" title="1">
+                        return CSV</span>
+                case "TSV":<span class="cov8" title="1">
+                        return TSV</span>
+                case "PSV":<span class="cov8" title="1">
+                        return PSV</span>
+                case "LTSV":<span class="cov8" title="1">
+                        return LTSV</span>
+                case "JSON", "JSONL":<span class="cov8" title="1">
+                        return JSON</span>
+                case "TBLN":<span class="cov8" title="1">
+                        return TBLN</span>
+                case "WIDTH":<span class="cov0" title="0">
+                        return WIDTH</span>
+                }
+                <span class="cov8" title="1">fileName = fileName[:len(fileName)-len(dotExt)]</span>
+        }
+}
+
+// importFileOpen opens the file specified as a table.
+func importFileOpen(tableName string) (io.ReadCloser, error) <span class="cov8" title="1">{
+        r := regexp.MustCompile(`\*|\?|\[`)
+        if r.MatchString(tableName) </span><span class="cov8" title="1">{
+                return globFileOpen(tableName)
+        }</span>
+        <span class="cov8" title="1">return singleFileOpen(tableName)</span>
+}
+
+// uncompressedReader returns the decompressed reader
+// if it is a compressed file.
+func uncompressedReader(reader io.Reader) io.ReadCloser <span class="cov8" title="1">{
+        var err error
+        buf := [7]byte{}
+        n, err := io.ReadAtLeast(reader, buf[:], len(buf))
+        if err != nil </span><span class="cov8" title="1">{
+                if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) </span><span class="cov0" title="0">{
+                        return io.NopCloser(bytes.NewReader(buf[:n]))
+                }</span>
+                <span class="cov8" title="1">return io.NopCloser(bytes.NewReader(nil))</span>
+        }
+
+        <span class="cov8" title="1">rd := io.MultiReader(bytes.NewReader(buf[:n]), reader)
+        var r io.ReadCloser
+        switch </span>{
+        case bytes.Equal(buf[:3], []byte{0x1f, 0x8b, 0x8}):<span class="cov8" title="1">
+                r, err = gzip.NewReader(rd)</span>
+        case bytes.Equal(buf[:3], []byte{0x42, 0x5A, 0x68}):<span class="cov8" title="1">
+                r = io.NopCloser(bzip2.NewReader(rd))</span>
+        case bytes.Equal(buf[:4], []byte{0x28, 0xb5, 0x2f, 0xfd}):<span class="cov8" title="1">
+                var zr *zstd.Decoder
+                zr, err = zstd.NewReader(rd)
+                r = io.NopCloser(zr)</span>
+        case bytes.Equal(buf[:4], []byte{0x04, 0x22, 0x4d, 0x18}):<span class="cov8" title="1">
+                r = io.NopCloser(lz4.NewReader(rd))</span>
+        case bytes.Equal(buf[:7], []byte{0xfd, 0x37, 0x7a, 0x58, 0x5a, 0x0, 0x0}):<span class="cov8" title="1">
+                var zr *xz.Reader
+                zr, err = xz.NewReader(rd)
+                r = io.NopCloser(zr)</span>
+        }
+
+        <span class="cov8" title="1">if err != nil || r == nil </span><span class="cov8" title="1">{
+                r = io.NopCloser(rd)
+        }</span>
+        <span class="cov8" title="1">return r</span>
+}
+
+// singleFileOpen opens one file. Also interpret stdin.
+func singleFileOpen(fileName string) (io.ReadCloser, error) <span class="cov8" title="1">{
+        if len(fileName) == 0 || fileName == "-" || strings.ToLower(fileName) == "stdin" </span><span class="cov0" title="0">{
+                return uncompressedReader(bufio.NewReader(os.Stdin)), nil
+        }</span>
+        <span class="cov8" title="1">fileName = expandTilde(trimQuote(fileName))
+        file, err := os.Open(fileName)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">return uncompressedReader(file), nil</span>
+}
+
+// globFileOpen expands the file path,
+// connects multiple files and returns one io.PipeReader.
+func globFileOpen(globName string) (*io.PipeReader, error) <span class="cov8" title="1">{
+        globName = expandTilde(trimQuote(globName))
+        fileNames, err := filepath.Glob(globName)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">if len(fileNames) == 0 </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("%w: %s", ErrNoMatchFound, fileNames)
+        }</span>
+        <span class="cov8" title="1">pipeReader, pipeWriter := io.Pipe()
+        go func() </span><span class="cov8" title="1">{
+                defer func() </span><span class="cov8" title="1">{
+                        if err := pipeWriter.Close(); err != nil </span><span class="cov0" title="0">{
+                                log.Printf("pipe close:%s", err)
+                        }</span>
+                }()
+                <span class="cov8" title="1">for _, fileName := range fileNames </span><span class="cov8" title="1">{
+                        if err := copyFileOpen(pipeWriter, fileName); err != nil </span><span class="cov0" title="0">{
+                                log.Printf("ERROR: %s:%s", fileName, err)
+                                continue</span>
+                        }
+                }
+        }()
+        <span class="cov8" title="1">return pipeReader, nil</span>
+}
+
+// copyFileOpen opens the file and copies it to the writer.
+func copyFileOpen(writer io.Writer, fileName string) error <span class="cov8" title="1">{
+        debug.Printf("Open: [%s]", fileName)
+        file, err := os.Open(fileName)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">r := uncompressedReader(file)
+
+        if _, err := io.Copy(writer, r); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        // For if the file does not have a line break before EOF.
+        <span class="cov8" title="1">if _, err := writer.Write([]byte("\n")); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">if err := file.Close(); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">debug.Printf("Close: [%s]", fileName)
+        return nil</span>
+}
+
+func expandTilde(fileName string) string <span class="cov8" title="1">{
+        if strings.HasPrefix(fileName, "~") </span><span class="cov0" title="0">{
+                usr, err := user.Current()
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Printf("ERROR: %s", err)
+                        return fileName
+                }</span>
+                <span class="cov0" title="0">fileName = filepath.Join(usr.HomeDir, fileName[1:])</span>
+        }
+        <span class="cov8" title="1">return fileName</span>
+}
+
+func trimQuote(str string) string <span class="cov8" title="1">{
+        if str[0] == '`' &amp;&amp; str[len(str)-1] == '`' </span><span class="cov8" title="1">{
+                str = str[1 : len(str)-1]
+        }</span>
+        <span class="cov8" title="1">if str[0] == '"' &amp;&amp; str[len(str)-1] == '"' </span><span class="cov8" title="1">{
+                str = str[1 : len(str)-1]
+        }</span>
+        <span class="cov8" title="1">return str</span>
+}
+
+func trimQuoteAll(str string) string <span class="cov8" title="1">{
+        if len(str) &lt; 2 </span><span class="cov8" title="1">{
+                return str
+        }</span>
+        <span class="cov8" title="1">if str[0] == '\'' &amp;&amp; str[len(str)-1] == '\'' </span><span class="cov0" title="0">{
+                return str[1 : len(str)-1]
+        }</span>
+        <span class="cov8" title="1">if str[0] == '`' &amp;&amp; str[len(str)-1] == '`' </span><span class="cov0" title="0">{
+                return str[1 : len(str)-1]
+        }</span>
+        <span class="cov8" title="1">if str[0] == '"' &amp;&amp; str[len(str)-1] == '"' </span><span class="cov8" title="1">{
+                return str[1 : len(str)-1]
+        }</span>
+        <span class="cov8" title="1">return str</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package trdsql
+
+import (
+        "context"
+        "io"
+)
+
+// BufferImporter a structure that includes tableName and Reader.
+type BufferImporter struct {
+        Reader
+        tableName string
+}
+
+// NewBufferImporter returns trdsql BufferImporter.
+func NewBufferImporter(tableName string, r io.Reader, options ...ReadOpt) (*BufferImporter, error) <span class="cov8" title="1">{
+        readOpts := NewReadOpts(options...)
+        readOpts.realFormat = readOpts.InFormat
+        reader, err := NewReader(r, readOpts)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">return &amp;BufferImporter{
+                tableName: tableName,
+                Reader:    reader,
+        }, nil</span>
+}
+
+// Import is a method to import from Reader in BufferImporter.
+func (i *BufferImporter) Import(db *DB, query string) (string, error) <span class="cov8" title="1">{
+        ctx := context.Background()
+        return i.ImportContext(ctx, db, query)
+}</span>
+
+// ImportContext is a method to import from Reader in BufferImporter.
+func (i *BufferImporter) ImportContext(ctx context.Context, db *DB, query string) (string, error) <span class="cov8" title="1">{
+        names, err := i.Names()
+        if err != nil </span><span class="cov0" title="0">{
+                return query, err
+        }</span>
+        <span class="cov8" title="1">types, err := i.Types()
+        if err != nil </span><span class="cov0" title="0">{
+                return query, err
+        }</span>
+        <span class="cov8" title="1">if err := db.CreateTable(i.tableName, names, types, true); err != nil </span><span class="cov0" title="0">{
+                return query, err
+        }</span>
+        <span class="cov8" title="1">return query, db.Import(i.tableName, names, i.Reader)</span>
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package trdsql
+
+import "context"
+
+// SliceImporter is a structure that includes SliceReader.
+// SliceImporter can be used as a library from another program.
+// It is not used from the command.
+// SliceImporter is an importer that reads one slice data.
+type SliceImporter struct {
+        *SliceReader
+}
+
+// NewSliceImporter returns trdsql SliceImporter.
+func NewSliceImporter(tableName string, data interface{}) *SliceImporter <span class="cov8" title="1">{
+        return &amp;SliceImporter{
+                SliceReader: NewSliceReader(tableName, data),
+        }
+}</span>
+
+// Import is a method to import from SliceReader in SliceImporter.
+func (i *SliceImporter) Import(db *DB, query string) (string, error) <span class="cov8" title="1">{
+        ctx := context.Background()
+        return i.ImportContext(ctx, db, query)
+}</span>
+
+// ImportContext is a method to import from SliceReader in SliceImporter.
+func (i *SliceImporter) ImportContext(ctx context.Context, db *DB, query string) (string, error) <span class="cov8" title="1">{
+        names, err := i.Names()
+        if err != nil </span><span class="cov0" title="0">{
+                return query, err
+        }</span>
+        <span class="cov8" title="1">types, err := i.Types()
+        if err != nil </span><span class="cov0" title="0">{
+                return query, err
+        }</span>
+        <span class="cov8" title="1">if err := db.CreateTable(i.tableName, names, types, true); err != nil </span><span class="cov8" title="1">{
+                return query, err
+        }</span>
+        <span class="cov8" title="1">return query, db.Import(i.tableName, names, i.SliceReader)</span>
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package trdsql
+
+import (
+        "encoding/csv"
+        "errors"
+        "fmt"
+        "io"
+        "strconv"
+)
+
+// CSVReader provides methods of the Reader interface.
+type CSVReader struct {
+        reader    *csv.Reader
+        inNULL    string
+        names     []string
+        types     []string
+        preRead   [][]string
+        limitRead bool
+        needNULL  bool
+}
+
+// NewCSVReader returns CSVReader and error.
+func NewCSVReader(reader io.Reader, opts *ReadOpts) (*CSVReader, error) <span class="cov8" title="1">{
+        r := &amp;CSVReader{}
+        r.reader = csv.NewReader(reader)
+        r.reader.LazyQuotes = true
+        r.reader.FieldsPerRecord = -1 // no check count
+
+        d, err := delimiter(opts.InDelimiter)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">r.reader.Comma = d
+
+        if r.reader.Comma == ' ' </span><span class="cov8" title="1">{
+                r.reader.TrimLeadingSpace = true
+        }</span>
+
+        <span class="cov8" title="1">if opts.InSkip &gt; 0 </span><span class="cov8" title="1">{
+                skipRead(r, opts.InSkip)
+        }</span>
+
+        <span class="cov8" title="1">r.needNULL = opts.InNeedNULL
+        r.inNULL = opts.InNULL
+
+        r.limitRead = opts.InLimitRead
+
+        // Read the header.
+        preReadN := opts.InPreRead
+        if opts.InHeader </span><span class="cov8" title="1">{
+                row, err := r.reader.Read()
+                if err != nil </span><span class="cov0" title="0">{
+                        if !errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
+                                return nil, err
+                        }</span>
+                }
+                <span class="cov8" title="1">r.names = make([]string, len(row))
+                for i, col := range row </span><span class="cov8" title="1">{
+                        if col == "" </span><span class="cov8" title="1">{
+                                r.names[i] = "c" + strconv.Itoa(i+1)
+                        }</span> else<span class="cov8" title="1"> {
+                                r.names[i] = col
+                        }</span>
+                }
+                <span class="cov8" title="1">preReadN--</span>
+        }
+
+        // Pre-read and stored in slices.
+        <span class="cov8" title="1">for n := 0; n &lt; preReadN; n++ </span><span class="cov8" title="1">{
+                row, err := r.reader.Read()
+                if err != nil </span><span class="cov8" title="1">{
+                        if !errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
+                                return r, err
+                        }</span>
+                        <span class="cov8" title="1">r.setColumnType()
+                        debug.Printf(err.Error())
+                        return r, nil</span>
+                }
+                <span class="cov8" title="1">rows := make([]string, len(row))
+                for i, col := range row </span><span class="cov8" title="1">{
+                        rows[i] = col
+                        // If there are more columns than header, add column names.
+                        if len(r.names) &lt; i+1 </span><span class="cov8" title="1">{
+                                r.names = append(r.names, "c"+strconv.Itoa(i+1))
+                        }</span>
+                }
+                <span class="cov8" title="1">r.preRead = append(r.preRead, rows)</span>
+        }
+        <span class="cov8" title="1">r.setColumnType()
+        return r, nil</span>
+}
+
+func (r *CSVReader) setColumnType() <span class="cov8" title="1">{
+        if r.names == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">r.types = make([]string, len(r.names))
+        for i := 0; i &lt; len(r.names); i++ </span><span class="cov8" title="1">{
+                r.types[i] = DefaultDBType
+        }</span>
+}
+
+func delimiter(sepString string) (rune, error) <span class="cov8" title="1">{
+        if sepString == "" </span><span class="cov8" title="1">{
+                return 0, nil
+        }</span>
+        <span class="cov8" title="1">sepRunes, err := strconv.Unquote(`'` + sepString + `'`)
+        if err != nil </span><span class="cov8" title="1">{
+                return ',', fmt.Errorf("can not get separator: %w:\"%s\"", err, sepString)
+        }</span>
+        <span class="cov8" title="1">sepRune := ([]rune(sepRunes))[0]
+        return sepRune, err</span>
+}
+
+// Names returns column names.
+func (r *CSVReader) Names() ([]string, error) <span class="cov8" title="1">{
+        if len(r.names) == 0 </span><span class="cov8" title="1">{
+                return r.names, ErrNoRows
+        }</span>
+        <span class="cov8" title="1">return r.names, nil</span>
+}
+
+// Types returns column types.
+// All CSV types return the DefaultDBType.
+func (r *CSVReader) Types() ([]string, error) <span class="cov8" title="1">{
+        if len(r.types) == 0 </span><span class="cov0" title="0">{
+                return r.types, ErrNoRows
+        }</span>
+        <span class="cov8" title="1">return r.types, nil</span>
+}
+
+// PreReadRow is returns only columns that store preread rows.
+func (r *CSVReader) PreReadRow() [][]interface{} <span class="cov8" title="1">{
+        rowNum := len(r.preRead)
+        rows := make([][]interface{}, rowNum)
+        for n := 0; n &lt; rowNum; n++ </span><span class="cov8" title="1">{
+                rows[n] = make([]interface{}, len(r.names))
+                for i, f := range r.preRead[n] </span><span class="cov8" title="1">{
+                        rows[n][i] = f
+                        if r.needNULL </span><span class="cov8" title="1">{
+                                rows[n][i] = replaceNULL(r.inNULL, rows[n][i])
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">return rows</span>
+}
+
+// ReadRow is read the rest of the row.
+func (r *CSVReader) ReadRow(row []interface{}) ([]interface{}, error) <span class="cov8" title="1">{
+        if r.limitRead </span><span class="cov0" title="0">{
+                return nil, io.EOF
+        }</span>
+        <span class="cov8" title="1">record, err := r.reader.Read()
+        if err != nil </span><span class="cov8" title="1">{
+                return row, err
+        }</span>
+        <span class="cov8" title="1">for i := 0; len(row) &gt; i; i++ </span><span class="cov8" title="1">{
+                if len(record) &gt; i </span><span class="cov8" title="1">{
+                        row[i] = record[i]
+                        if r.needNULL </span><span class="cov8" title="1">{
+                                row[i] = replaceNULL(r.inNULL, row[i])
+                        }</span>
+                } else<span class="cov8" title="1"> {
+                        row[i] = nil
+                }</span>
+        }
+        <span class="cov8" title="1">return row, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package trdsql
+
+import (
+        "io"
+
+        "github.com/noborus/guesswidth"
+)
+
+// GWReader provides methods of the Reader interface.
+type GWReader struct {
+        reader    *guesswidth.GuessWidth
+        scanNum   int
+        preRead   int
+        inNULL    string
+        names     []string
+        types     []string
+        limitRead bool
+        needNULL  bool
+}
+
+// NewGWReader returns GWReader and error.
+func NewGWReader(reader io.Reader, opts *ReadOpts) (*GWReader, error) <span class="cov8" title="1">{
+        r := &amp;GWReader{}
+        r.reader = guesswidth.NewReader(reader)
+        r.reader.TrimSpace = true
+        r.limitRead = opts.InLimitRead
+        r.reader.Header = opts.InSkip
+        r.scanNum = 1000
+        r.needNULL = opts.InNeedNULL
+        r.inNULL = opts.InNULL
+        r.preRead = opts.InPreRead
+        if r.preRead &gt; r.scanNum </span><span class="cov0" title="0">{
+                r.scanNum = r.preRead
+        }</span>
+        <span class="cov8" title="1">r.reader.Scan(r.scanNum)
+        for i := 0; i &lt; opts.InSkip; i++ </span><span class="cov8" title="1">{
+                if _, err := r.reader.Read(); err != nil </span><span class="cov0" title="0">{
+                        if err == io.EOF </span><span class="cov0" title="0">{
+                                return r, nil
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">names, err := r.reader.Read()
+        if err != nil </span><span class="cov8" title="1">{
+                if err == io.EOF </span><span class="cov8" title="1">{
+                        return r, nil
+                }</span>
+                <span class="cov0" title="0">return nil, err</span>
+        }
+        <span class="cov8" title="1">r.names = names
+        r.setColumnType()
+        return r, nil</span>
+}
+
+func (r *GWReader) setColumnType() <span class="cov8" title="1">{
+        if r.names == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov8" title="1">r.types = make([]string, len(r.names))
+        for i := 0; i &lt; len(r.names); i++ </span><span class="cov8" title="1">{
+                r.types[i] = DefaultDBType
+        }</span>
+}
+
+// Names returns column names.
+func (r *GWReader) Names() ([]string, error) <span class="cov0" title="0">{
+        return r.names, nil
+}</span>
+
+// Types returns column types.
+// All GW types return the DefaultDBType.
+func (r *GWReader) Types() ([]string, error) <span class="cov0" title="0">{
+        return r.types, nil
+}</span>
+
+// PreReadRow is returns only columns that store preread rows.
+func (r *GWReader) PreReadRow() [][]interface{} <span class="cov0" title="0">{
+        rows := make([][]interface{}, r.preRead)
+        for n := 0; n &lt; r.preRead; n++ </span><span class="cov0" title="0">{
+                record, err := r.reader.Read()
+                if err != nil </span><span class="cov0" title="0">{
+                        return rows
+                }</span>
+                <span class="cov0" title="0">rows[n] = make([]interface{}, len(r.names))
+                for i := 0; i &lt; len(r.names); i++ </span><span class="cov0" title="0">{
+                        rows[n][i] = record[i]
+                        if r.needNULL </span><span class="cov0" title="0">{
+                                rows[n][i] = replaceNULL(r.inNULL, rows[n][i])
+                        }</span>
+                }
+        }
+        <span class="cov0" title="0">return rows</span>
+}
+
+// ReadRow is read the rest of the row.
+func (r *GWReader) ReadRow(row []interface{}) ([]interface{}, error) <span class="cov8" title="1">{
+        if r.limitRead </span><span class="cov0" title="0">{
+                return nil, io.EOF
+        }</span>
+
+        <span class="cov8" title="1">record, err := r.reader.Read()
+        if err != nil </span><span class="cov0" title="0">{
+                return row, err
+        }</span>
+        <span class="cov8" title="1">for i := 0; i &lt; len(row); i++ </span><span class="cov8" title="1">{
+                row[i] = record[i]
+                if r.needNULL </span><span class="cov0" title="0">{
+                        row[i] = replaceNULL(r.inNULL, row[i])
+                }</span>
+        }
+        <span class="cov8" title="1">return row, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package trdsql
+
+// Convert JSON to a table.
+// Supports the following JSON container types.
+// * Array ([{c1: 1}, {c1: 2}, {c1: 3}])
+// * Multiple JSON ({c1: 1}\n {c1: 2}\n {c1: 3}\n)
+
+// Make a table from json
+// or make the result of json filter by jq.
+import (
+        "encoding/json"
+        "errors"
+        "fmt"
+        "io"
+        "log"
+
+        "github.com/itchyny/gojq"
+)
+
+// JSONReader provides methods of the Reader interface.
+type JSONReader struct {
+        reader    *json.Decoder
+        query     *gojq.Query
+        already   map[string]bool
+        inNULL    string
+        preRead   []map[string]interface{}
+        names     []string
+        types     []string
+        limitRead bool
+        needNULL  bool
+}
+
+// NewJSONReader returns JSONReader and error.
+func NewJSONReader(reader io.Reader, opts *ReadOpts) (*JSONReader, error) <span class="cov8" title="1">{
+        r := &amp;JSONReader{}
+        r.reader = json.NewDecoder(reader)
+        r.reader.UseNumber()
+        r.already = make(map[string]bool)
+        var top interface{}
+
+        if opts.InJQuery != "" </span><span class="cov8" title="1">{
+                str := trimQuoteAll(opts.InJQuery)
+                query, err := gojq.Parse(str)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, fmt.Errorf("%w gojq:(%s)", err, opts.InJQuery)
+                }</span>
+                <span class="cov8" title="1">r.query = query</span>
+        }
+
+        <span class="cov8" title="1">r.limitRead = opts.InLimitRead
+        r.needNULL = opts.InNeedNULL
+        r.inNULL = opts.InNULL
+
+        for i := 0; i &lt; opts.InPreRead; i++ </span><span class="cov8" title="1">{
+                if err := r.reader.Decode(&amp;top); err != nil </span><span class="cov8" title="1">{
+                        if !errors.Is(err, io.EOF) </span><span class="cov8" title="1">{
+                                return r, err
+                        }</span>
+                        <span class="cov8" title="1">debug.Printf(err.Error())
+                        return r, nil</span>
+                }
+                <span class="cov8" title="1">if r.query == nil </span><span class="cov8" title="1">{
+                        if err := r.readAhead(top); err != nil </span><span class="cov0" title="0">{
+                                return nil, err
+                        }</span>
+                } else<span class="cov8" title="1"> {
+                        if err := r.jquery(top); err != nil </span><span class="cov0" title="0">{
+                                return nil, err
+                        }</span>
+                }
+        }
+
+        <span class="cov8" title="1">return r, nil</span>
+}
+
+func (r *JSONReader) jquery(top interface{}) error <span class="cov8" title="1">{
+        iter := r.query.Run(top)
+        for </span><span class="cov8" title="1">{
+                v, ok := iter.Next()
+                if !ok </span><span class="cov8" title="1">{
+                        break</span>
+                }
+                <span class="cov8" title="1">if err, ok := v.(error); ok </span><span class="cov0" title="0">{
+                        return fmt.Errorf("%w gojq:(%s) ", err, r.query)
+                }</span>
+                <span class="cov8" title="1">if err := r.readAhead(v); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+// Names returns column names.
+func (r *JSONReader) Names() ([]string, error) <span class="cov8" title="1">{
+        return r.names, nil
+}</span>
+
+// Types returns column types.
+// All JSON types return the DefaultDBType.
+func (r *JSONReader) Types() ([]string, error) <span class="cov8" title="1">{
+        r.types = make([]string, len(r.names))
+        for i := 0; i &lt; len(r.names); i++ </span><span class="cov8" title="1">{
+                r.types[i] = DefaultDBType
+        }</span>
+        <span class="cov8" title="1">return r.types, nil</span>
+}
+
+func (r *JSONReader) readAhead(top interface{}) error <span class="cov8" title="1">{
+        switch m := top.(type) </span>{
+        case []interface{}:<span class="cov8" title="1">
+                // []
+                r.preRead = make([]map[string]interface{}, 0, len(m))
+                if r.reader.More() </span><span class="cov0" title="0">{
+                        pre, names, err := r.etcRow(m)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
+                        <span class="cov0" title="0">r.appendNames(names)
+                        r.preRead = append(r.preRead, pre)
+                        return nil</span>
+                }
+
+                <span class="cov8" title="1">for _, v := range m </span><span class="cov8" title="1">{
+                        pre, names, err := r.topLevel(v)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
+                        <span class="cov8" title="1">r.appendNames(names)
+                        r.preRead = append(r.preRead, pre)</span>
+                }
+                <span class="cov8" title="1">return nil</span>
+        default:<span class="cov8" title="1">
+                pre, names, err := r.topLevel(m)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov8" title="1">r.appendNames(names)
+                r.preRead = append(r.preRead, pre)</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+// appendNames adds multiple names for the argument to be unique.
+func (r *JSONReader) appendNames(names []string) <span class="cov8" title="1">{
+        for _, name := range names </span><span class="cov8" title="1">{
+                if !r.already[name] </span><span class="cov8" title="1">{
+                        r.already[name] = true
+                        r.names = append(r.names, name)
+                }</span>
+        }
+}
+
+func (r *JSONReader) topLevel(top interface{}) (map[string]interface{}, []string, error) <span class="cov8" title="1">{
+        switch obj := top.(type) </span>{
+        case map[string]interface{}:<span class="cov8" title="1">
+                return r.objectRow(obj)</span>
+        default:<span class="cov8" title="1">
+                return r.etcRow(obj)</span>
+        }
+}
+
+// PreReadRow is returns only columns that store preread rows.
+// One json (not jsonl) returns all rows with preRead.
+func (r *JSONReader) PreReadRow() [][]interface{} <span class="cov8" title="1">{
+        rows := make([][]interface{}, len(r.preRead))
+        for n, v := range r.preRead </span><span class="cov8" title="1">{
+                rows[n] = make([]interface{}, len(r.names))
+                for i := range r.names </span><span class="cov8" title="1">{
+                        rows[n][i] = v[r.names[i]]
+                        if r.needNULL </span><span class="cov0" title="0">{
+                                rows[n][i] = replaceNULL(r.inNULL, rows[n][i])
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">return rows</span>
+}
+
+// ReadRow is read the rest of the row.
+// Only jsonl requires ReadRow in json.
+func (r *JSONReader) ReadRow(row []interface{}) ([]interface{}, error) <span class="cov8" title="1">{
+        if r.limitRead </span><span class="cov0" title="0">{
+                return nil, io.EOF
+        }</span>
+
+        <span class="cov8" title="1">var data interface{}
+        if err := r.reader.Decode(&amp;data); err != nil </span><span class="cov8" title="1">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">if r.query != nil </span><span class="cov0" title="0">{
+                // json query.
+                return r.queryRun(row, data)
+        }</span>
+        <span class="cov8" title="1">return r.rowParse(row, data), nil</span>
+}
+
+func (r *JSONReader) queryRun(row []interface{}, jsonRow interface{}) ([]interface{}, error) <span class="cov0" title="0">{
+        iter := r.query.Run(jsonRow)
+        for </span><span class="cov0" title="0">{
+                v, ok := iter.Next()
+                if !ok </span><span class="cov0" title="0">{
+                        break</span>
+                }
+                <span class="cov0" title="0">if err, ok := v.(error); ok </span><span class="cov0" title="0">{
+                        debug.Printf("query %s", err.Error())
+                        continue</span>
+                }
+                <span class="cov0" title="0">row = r.rowParse(row, v)</span>
+        }
+        <span class="cov0" title="0">return row, nil</span>
+}
+
+func (r *JSONReader) rowParse(row []interface{}, jsonRow interface{}) []interface{} <span class="cov8" title="1">{
+        switch m := jsonRow.(type) </span>{
+        case map[string]interface{}:<span class="cov8" title="1">
+                for i := range r.names </span><span class="cov8" title="1">{
+                        row[i] = r.jsonString(m[r.names[i]])
+                }</span>
+        default:<span class="cov0" title="0">
+                for i := range r.names </span><span class="cov0" title="0">{
+                        row[i] = nil
+                }</span>
+                <span class="cov0" title="0">row[0] = r.jsonString(jsonRow)</span>
+        }
+        <span class="cov8" title="1">return row</span>
+}
+
+func (r *JSONReader) objectRow(obj map[string]interface{}) (map[string]interface{}, []string, error) <span class="cov8" title="1">{
+        // {"a":"b"} object
+        names := make([]string, 0, len(obj))
+        row := make(map[string]interface{})
+        for k, v := range obj </span><span class="cov8" title="1">{
+                names = append(names, k)
+                if v == nil </span><span class="cov8" title="1">{
+                        row[k] = nil
+                }</span> else<span class="cov8" title="1"> {
+                        row[k] = r.jsonString(v)
+                }</span>
+        }
+        <span class="cov8" title="1">return row, names, nil</span>
+}
+
+func (r *JSONReader) etcRow(val interface{}) (map[string]interface{}, []string, error) <span class="cov8" title="1">{
+        // ex. array array
+        // [["a"],
+        //  ["b"]]
+        var names []string
+        k := "c1"
+        names = append(names, k)
+        row := make(map[string]interface{})
+        row[k] = r.jsonString(val)
+        return row, names, nil
+}</span>
+
+func (r *JSONReader) jsonString(val interface{}) interface{} <span class="cov8" title="1">{
+        var str string
+        switch val.(type) </span>{
+        case nil:<span class="cov0" title="0">
+                return nil</span>
+        case map[string]interface{}, []interface{}:<span class="cov8" title="1">
+                b, err := json.Marshal(val)
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Printf("ERROR: jsonString:%s", err)
+                }</span>
+                <span class="cov8" title="1">str = ValString(b)</span>
+        default:<span class="cov8" title="1">
+                str = ValString(val)</span>
+        }
+        <span class="cov8" title="1">if r.needNULL </span><span class="cov8" title="1">{
+                return replaceNULL(r.inNULL, str)
+        }</span>
+        <span class="cov8" title="1">return str</span>
+}
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">package trdsql
+
+import (
+        "bufio"
+        "errors"
+        "io"
+        "strings"
+)
+
+// LTSVReader provides methods of the Reader interface.
+type LTSVReader struct {
+        reader    *bufio.Reader
+        delimiter string
+        inNULL    string
+        preRead   []map[string]string
+        names     []string
+        types     []string
+        limitRead bool
+        needNULL  bool
+}
+
+// NewLTSVReader returns LTSVReader and error.
+func NewLTSVReader(reader io.Reader, opts *ReadOpts) (*LTSVReader, error) <span class="cov8" title="1">{
+        r := &amp;LTSVReader{}
+        r.reader = bufio.NewReader(reader)
+        r.delimiter = "\t"
+
+        if opts.InSkip &gt; 0 </span><span class="cov8" title="1">{
+                skipRead(r, opts.InSkip)
+        }</span>
+
+        <span class="cov8" title="1">r.limitRead = opts.InLimitRead
+
+        r.needNULL = opts.InNeedNULL
+        r.inNULL = opts.InNULL
+
+        names := map[string]bool{}
+        for i := 0; i &lt; opts.InPreRead; i++ </span><span class="cov8" title="1">{
+                row, keys, err := r.read()
+                if err != nil </span><span class="cov8" title="1">{
+                        if !errors.Is(err, io.EOF) </span><span class="cov8" title="1">{
+                                return r, err
+                        }</span>
+                        <span class="cov8" title="1">r.setColumnType()
+                        debug.Printf(err.Error())
+                        return r, nil</span>
+                }
+
+                // Add only unique column names.
+                <span class="cov8" title="1">for k := 0; k &lt; len(keys); k++ </span><span class="cov8" title="1">{
+                        if !names[keys[k]] </span><span class="cov8" title="1">{
+                                names[keys[k]] = true
+                                r.names = append(r.names, keys[k])
+                        }</span>
+                }
+                <span class="cov8" title="1">r.preRead = append(r.preRead, row)</span>
+        }
+        <span class="cov8" title="1">r.setColumnType()
+        return r, nil</span>
+}
+
+func (r *LTSVReader) setColumnType() <span class="cov8" title="1">{
+        if r.names == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">r.types = make([]string, len(r.names))
+        for i := 0; i &lt; len(r.names); i++ </span><span class="cov8" title="1">{
+                r.types[i] = DefaultDBType
+        }</span>
+}
+
+// Names returns column names.
+func (r *LTSVReader) Names() ([]string, error) <span class="cov8" title="1">{
+        return r.names, nil
+}</span>
+
+// Types returns column types.
+// All LTSV types return the DefaultDBType.
+func (r *LTSVReader) Types() ([]string, error) <span class="cov8" title="1">{
+        return r.types, nil
+}</span>
+
+// PreReadRow is returns only columns that store preread rows.
+func (r *LTSVReader) PreReadRow() [][]interface{} <span class="cov8" title="1">{
+        rowNum := len(r.preRead)
+        rows := make([][]interface{}, rowNum)
+        for n := 0; n &lt; rowNum; n++ </span><span class="cov8" title="1">{
+                rows[n] = make([]interface{}, len(r.names))
+                for i := range r.names </span><span class="cov8" title="1">{
+                        rows[n][i] = r.preRead[n][r.names[i]]
+                        if r.needNULL </span><span class="cov8" title="1">{
+                                rows[n][i] = replaceNULL(r.inNULL, rows[n][i])
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">return rows</span>
+}
+
+// ReadRow is read the rest of the row.
+func (r *LTSVReader) ReadRow(row []interface{}) ([]interface{}, error) <span class="cov8" title="1">{
+        if r.limitRead </span><span class="cov0" title="0">{
+                return nil, io.EOF
+        }</span>
+
+        <span class="cov8" title="1">record, _, err := r.read()
+        if err != nil </span><span class="cov8" title="1">{
+                return row, err
+        }</span>
+        <span class="cov8" title="1">for i, name := range r.names </span><span class="cov8" title="1">{
+                row[i] = record[name]
+                if r.needNULL </span><span class="cov8" title="1">{
+                        row[i] = replaceNULL(r.inNULL, row[i])
+                }</span>
+        }
+        <span class="cov8" title="1">return row, nil</span>
+}
+
+func (r *LTSVReader) read() (map[string]string, []string, error) <span class="cov8" title="1">{
+        line, err := r.readline()
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, nil, err
+        }</span>
+        <span class="cov8" title="1">columns := strings.Split(line, r.delimiter)
+        lvs := make(map[string]string)
+        keys := make([]string, 0, len(columns))
+        for _, column := range columns </span><span class="cov8" title="1">{
+                kv := strings.SplitN(column, ":", 2)
+                if len(kv) != 2 </span><span class="cov8" title="1">{
+                        return nil, nil, ErrInvalidColumn
+                }</span>
+                <span class="cov8" title="1">lvs[kv[0]] = kv[1]
+                keys = append(keys, kv[0])</span>
+        }
+        <span class="cov8" title="1">return lvs, keys, nil</span>
+}
+
+func (r *LTSVReader) readline() (string, error) <span class="cov8" title="1">{
+        var builder strings.Builder
+        for </span><span class="cov8" title="1">{
+                line, isPrefix, err := r.reader.ReadLine()
+                if err != nil </span><span class="cov8" title="1">{
+                        return "", err
+                }</span>
+                <span class="cov8" title="1">builder.Write(line)
+                if isPrefix </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">str := strings.TrimSpace(builder.String())
+                if len(str) != 0 </span><span class="cov8" title="1">{
+                        return str, nil
+                }</span>
+                <span class="cov8" title="1">builder.Reset()</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">package trdsql
+
+import (
+        "fmt"
+        "io"
+        "reflect"
+)
+
+// SliceReader is a structure for reading tabular data in memory.
+// It can be used as the trdsql reader interface.
+type SliceReader struct {
+        tableName string
+        names     []string
+        types     []string
+        data      [][]interface{}
+}
+
+// NewSliceReader takes a tableName and tabular data in memory
+// and returns SliceReader.
+// The tabular data that can be received is
+// a one-dimensional array,
+// a two-dimensional array,
+// a map,
+// and an array of structures.
+func NewSliceReader(tableName string, args interface{}) *SliceReader <span class="cov8" title="1">{
+        val := reflect.ValueOf(args)
+        if val.Kind() == reflect.Ptr </span><span class="cov0" title="0">{
+                val = reflect.Indirect(val)
+        }</span>
+
+        // One-dimensional
+        <span class="cov8" title="1">switch val.Kind() </span>{
+        case reflect.Map:<span class="cov8" title="1">
+                return mapReader(tableName, val)</span>
+        case reflect.Struct:<span class="cov8" title="1">
+                return structReader(tableName, val)</span>
+        case reflect.Slice:<span class="cov8" title="1">
+                return sliceReader(tableName, val)</span>
+        default:<span class="cov8" title="1">
+                single := val.Interface()
+                data := [][]interface{}{
+                        {single},
+                }
+                names := []string{"c1"}
+                types := []string{typeToDBType(val.Kind())}
+                return &amp;SliceReader{
+                        tableName: tableName,
+                        names:     names,
+                        types:     types,
+                        data:      data,
+                }</span>
+        }
+}
+
+func mapReader(tableName string, val reflect.Value) *SliceReader <span class="cov8" title="1">{
+        val = reflect.Indirect(val)
+        names := []string{"c1", "c2"}
+        keyType := val.MapKeys()[0].Kind()
+        valType := val.MapIndex(val.MapKeys()[0]).Kind()
+        types := []string{typeToDBType(keyType), typeToDBType(valType)}
+        data := make([][]interface{}, 0)
+        for _, e := range val.MapKeys() </span><span class="cov8" title="1">{
+                data = append(data, []interface{}{e.Interface(), val.MapIndex(e).Interface()})
+        }</span>
+        <span class="cov8" title="1">return &amp;SliceReader{
+                tableName: tableName,
+                names:     names,
+                types:     types,
+                data:      data,
+        }</span>
+}
+
+func structReader(tableName string, val reflect.Value) *SliceReader <span class="cov8" title="1">{
+        t := val.Type()
+        columnNum := t.NumField()
+        names := make([]string, columnNum)
+        types := make([]string, columnNum)
+        for i := 0; i &lt; columnNum; i++ </span><span class="cov8" title="1">{
+                f := t.Field(i)
+                names[i] = f.Name
+                types[i] = typeToDBType(f.Type.Kind())
+        }</span>
+        <span class="cov8" title="1">single := make([]interface{}, t.NumField())
+        for j := 0; j &lt; t.NumField(); j++ </span><span class="cov8" title="1">{
+                single[j] = fmt.Sprintf("%v", val.Field(j))
+        }</span>
+        <span class="cov8" title="1">data := [][]interface{}{
+                single,
+        }
+
+        return &amp;SliceReader{
+                tableName: tableName,
+                names:     names,
+                types:     types,
+                data:      data,
+        }</span>
+}
+
+func sliceReader(tableName string, val reflect.Value) *SliceReader <span class="cov8" title="1">{
+        if val.Len() == 0 </span><span class="cov8" title="1">{
+                return &amp;SliceReader{
+                        tableName: tableName,
+                        names:     []string{"c1"},
+                        types:     []string{"text"},
+                        data:      nil,
+                }
+        }</span>
+        <span class="cov8" title="1">switch val.Index(0).Kind() </span>{
+        case reflect.Struct:<span class="cov8" title="1">
+                // {{ id: 1, name: "test"},{ id: 2, name: "test2"}}
+                return structSliceReader(tableName, val)</span>
+        case reflect.Slice:<span class="cov8" title="1">
+                // {{1, "test"},{2, "test2"}}
+                return sliceSliceReader(tableName, val)</span>
+        default:<span class="cov8" title="1">
+                // {{"a", "b", "c"}}
+                return interfaceSliceReader(tableName, val)</span>
+        }
+}
+
+func structSliceReader(tableName string, val reflect.Value) *SliceReader <span class="cov8" title="1">{
+        length := val.Len()
+        t := val.Index(0).Type()
+        columnNum := t.NumField()
+        names := make([]string, columnNum)
+        types := make([]string, columnNum)
+        for i := 0; i &lt; columnNum; i++ </span><span class="cov8" title="1">{
+                f := t.Field(i)
+                names[i] = f.Name
+                types[i] = typeToDBType(f.Type.Kind())
+        }</span>
+        <span class="cov8" title="1">data := make([][]interface{}, 0)
+        for i := 0; i &lt; length; i++ </span><span class="cov8" title="1">{
+                rows := val.Index(i)
+                r := make([]interface{}, rows.NumField())
+                for j := 0; j &lt; rows.NumField(); j++ </span><span class="cov8" title="1">{
+                        r[j] = fmt.Sprintf("%v", rows.Field(j))
+                }</span>
+                <span class="cov8" title="1">data = append(data, r)</span>
+        }
+        <span class="cov8" title="1">return &amp;SliceReader{
+                tableName: tableName,
+                names:     names,
+                types:     types,
+                data:      data,
+        }</span>
+}
+
+func sliceSliceReader(tableName string, val reflect.Value) *SliceReader <span class="cov8" title="1">{
+        length := val.Len()
+        col := val.Index(0)
+        columnNum := col.Len()
+        names := make([]string, columnNum)
+        types := make([]string, columnNum)
+        for i := 0; i &lt; columnNum; i++ </span><span class="cov8" title="1">{
+                names[i] = fmt.Sprintf("c%d", i+1)
+                colType := reflect.ValueOf(col.Index(i).Interface()).Kind()
+                types[i] = typeToDBType(colType)
+        }</span>
+
+        <span class="cov8" title="1">data := make([][]interface{}, 0)
+        for i := 0; i &lt; length; i++ </span><span class="cov8" title="1">{
+                data = append(data, val.Index(i).Interface().([]interface{}))
+        }</span>
+        <span class="cov8" title="1">return &amp;SliceReader{
+                tableName: tableName,
+                names:     names,
+                types:     types,
+                data:      data,
+        }</span>
+}
+
+func interfaceSliceReader(tableName string, val reflect.Value) *SliceReader <span class="cov8" title="1">{
+        v := val.Index(0).Interface()
+        length := val.Len()
+        t := reflect.ValueOf(v)
+        names := []string{"c1"}
+        types := []string{typeToDBType(t.Kind())}
+        data := make([][]interface{}, length)
+        for i := 0; i &lt; length; i++ </span><span class="cov8" title="1">{
+                data[i] = []interface{}{val.Index(i).Interface()}
+        }</span>
+        <span class="cov8" title="1">return &amp;SliceReader{
+                tableName: tableName,
+                names:     names,
+                types:     types,
+                data:      data,
+        }</span>
+}
+
+// In sliceReader, only int type is passed to the database as int type.
+func typeToDBType(t reflect.Kind) string <span class="cov8" title="1">{
+        switch t </span>{
+        case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:<span class="cov8" title="1">
+                return "int"</span>
+        default:<span class="cov8" title="1">
+                return DefaultDBType</span>
+        }
+}
+
+// TableName returns Table name.
+func (r *SliceReader) TableName() (string, error) <span class="cov0" title="0">{
+        return r.tableName, nil
+}</span>
+
+// Names returns column names.
+func (r *SliceReader) Names() ([]string, error) <span class="cov8" title="1">{
+        return r.names, nil
+}</span>
+
+// Types returns column types.
+func (r *SliceReader) Types() ([]string, error) <span class="cov8" title="1">{
+        return r.types, nil
+}</span>
+
+// PreReadRow is returns entity of the data.
+func (r *SliceReader) PreReadRow() [][]interface{} <span class="cov8" title="1">{
+        return r.data
+}</span>
+
+// ReadRow only returns EOF.
+func (r *SliceReader) ReadRow(row []interface{}) ([]interface{}, error) <span class="cov8" title="1">{
+        return nil, io.EOF
+}</span>
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">package trdsql
+
+import (
+        "errors"
+        "io"
+        "strconv"
+
+        "github.com/noborus/tbln"
+)
+
+// TBLNRead provides methods of the Reader interface.
+type TBLNRead struct {
+        reader    tbln.Reader
+        inNULL    string
+        preRead   [][]interface{}
+        limitRead bool
+        needNULL  bool
+}
+
+// NewTBLNReader returns TBLNRead and error.
+func NewTBLNReader(reader io.Reader, opts *ReadOpts) (*TBLNRead, error) <span class="cov8" title="1">{
+        r := &amp;TBLNRead{}
+        r.reader = tbln.NewReader(reader)
+        r.limitRead = opts.InLimitRead
+
+        r.needNULL = opts.InNeedNULL
+        r.inNULL = opts.InNULL
+
+        rec, err := r.reader.ReadRow()
+        if err != nil </span><span class="cov8" title="1">{
+                if !errors.Is(err, io.EOF) </span><span class="cov8" title="1">{
+                        return r, err
+                }</span>
+                <span class="cov8" title="1">debug.Printf(err.Error())
+                return r, nil</span>
+        }
+
+        // SetNames if there is no names header.
+        <span class="cov8" title="1">d := r.reader.GetDefinition()
+        names := d.Names()
+        if len(names) == 0 </span><span class="cov8" title="1">{
+                names = make([]string, len(rec))
+                for i := range rec </span><span class="cov8" title="1">{
+                        names[i] = "c" + strconv.Itoa(i+1)
+                }</span>
+                <span class="cov8" title="1">if err := d.SetNames(names); err != nil </span><span class="cov0" title="0">{
+                        return r, err
+                }</span>
+        }
+
+        // SetTypes if there is no types header.
+        <span class="cov8" title="1">types := d.Types()
+        if len(types) == 0 </span><span class="cov8" title="1">{
+                types = make([]string, len(rec))
+                for i := range rec </span><span class="cov8" title="1">{
+                        types[i] = DefaultDBType
+                }</span>
+
+                <span class="cov8" title="1">if err := d.SetTypes(types); err != nil </span><span class="cov0" title="0">{
+                        return r, err
+                }</span>
+        }
+
+        <span class="cov8" title="1">r.preRead = make([][]interface{}, 0, opts.InPreRead)
+        r.preRead = append(r.preRead, r.recToRow(rec))
+        for n := 1; n &lt; opts.InPreRead; n++ </span><span class="cov8" title="1">{
+                rec, err := r.reader.ReadRow()
+                if err != nil </span><span class="cov8" title="1">{
+                        if !errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
+                                return r, err
+                        }</span>
+                        <span class="cov8" title="1">debug.Printf(err.Error())
+                        return r, nil</span>
+                }
+                <span class="cov8" title="1">r.preRead = append(r.preRead, r.recToRow(rec))</span>
+        }
+        <span class="cov8" title="1">return r, nil</span>
+}
+
+// Names returns column names.
+func (r *TBLNRead) Names() ([]string, error) <span class="cov8" title="1">{
+        reader := r.reader
+        if reader == nil </span><span class="cov0" title="0">{
+                return nil, ErrNonDefinition
+        }</span>
+        <span class="cov8" title="1">d := reader.GetDefinition()
+        return d.Names(), nil</span>
+}
+
+// Types returns column types.
+func (r *TBLNRead) Types() ([]string, error) <span class="cov8" title="1">{
+        reader := r.reader
+        if reader == nil </span><span class="cov0" title="0">{
+                return nil, ErrNonDefinition
+        }</span>
+        <span class="cov8" title="1">d := reader.GetDefinition()
+        return d.Types(), nil</span>
+}
+
+// PreReadRow is returns only columns that store preread rows.
+func (r *TBLNRead) PreReadRow() [][]interface{} <span class="cov8" title="1">{
+        return r.preRead
+}</span>
+
+// ReadRow is read the rest of the row.
+func (r *TBLNRead) ReadRow(row []interface{}) ([]interface{}, error) <span class="cov8" title="1">{
+        if r.limitRead </span><span class="cov0" title="0">{
+                return nil, io.EOF
+        }</span>
+
+        <span class="cov8" title="1">rec, err := r.reader.ReadRow()
+        if err != nil </span><span class="cov8" title="1">{
+                return row, err
+        }</span>
+        <span class="cov8" title="1">row = r.recToRow(rec)
+        return row, nil</span>
+}
+
+func (r *TBLNRead) recToRow(rec []string) []interface{} <span class="cov8" title="1">{
+        row := make([]interface{}, len(rec))
+        for i, c := range rec </span><span class="cov8" title="1">{
+                if c != "" </span><span class="cov8" title="1">{
+                        row[i] = c
+                }</span>
+                <span class="cov8" title="1">if r.needNULL </span><span class="cov8" title="1">{
+                        if row[i] == r.inNULL </span><span class="cov8" title="1">{
+                                row[i] = nil
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">return row</span>
+}
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">package trdsql
+
+import (
+        "bufio"
+        "strings"
+        "unicode"
+        "unicode/utf8"
+)
+
+// CSVWriter provides methods of the Writer interface.
+type CSVWriter struct {
+        writer       *bufio.Writer
+        needQuotes   string
+        endLine      string
+        outNULL      string
+        outDelimiter rune
+        outQuote     rune
+        outHeader    bool
+        outAllQuote  bool
+        outUseCRLF   bool
+        needNULL     bool
+}
+
+// NewCSVWriter returns CSVWriter.
+func NewCSVWriter(writeOpts *WriteOpts) *CSVWriter <span class="cov8" title="1">{
+        w := &amp;CSVWriter{}
+        w.writer = bufio.NewWriter(writeOpts.OutStream)
+
+        d, err := delimiter(writeOpts.OutDelimiter)
+        if err != nil </span><span class="cov8" title="1">{
+                debug.Printf("%s\n", err)
+        }</span>
+        <span class="cov8" title="1">w.outDelimiter = d
+
+        if len(writeOpts.OutQuote) &gt; 0 </span><span class="cov8" title="1">{
+                w.outQuote = ([]rune(writeOpts.OutQuote))[0]
+        }</span> else<span class="cov8" title="1"> {
+                w.outQuote = 0
+        }</span>
+        <span class="cov8" title="1">w.outAllQuote = writeOpts.OutAllQuotes
+        w.outUseCRLF = writeOpts.OutUseCRLF
+        w.outHeader = writeOpts.OutHeader
+        w.needQuotes = string(w.outDelimiter) + string(w.outQuote) + "\r\n"
+        if writeOpts.OutUseCRLF </span><span class="cov8" title="1">{
+                w.endLine = "\r\n"
+        }</span> else<span class="cov8" title="1"> {
+                w.endLine = "\n"
+        }</span>
+        <span class="cov8" title="1">w.needNULL = writeOpts.OutNeedNULL
+        w.outNULL = writeOpts.OutNULL
+        return w</span>
+}
+
+// PreWrite is output of header and preparation.
+func (w *CSVWriter) PreWrite(columns []string, types []string) error <span class="cov8" title="1">{
+        if !w.outHeader </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">for n, column := range columns </span><span class="cov8" title="1">{
+                if n &gt; 0 </span><span class="cov8" title="1">{
+                        if _, err := w.writer.WriteRune(w.outDelimiter); err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
+                }
+                <span class="cov8" title="1">if err := w.writeColumnString(column); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+        <span class="cov8" title="1">_, err := w.writer.WriteString(w.endLine)
+        return err</span>
+}
+
+// WriteRow is row write.
+func (w *CSVWriter) WriteRow(values []interface{}, _ []string) error <span class="cov8" title="1">{
+        for n, column := range values </span><span class="cov8" title="1">{
+                if n &gt; 0 </span><span class="cov8" title="1">{
+                        if _, err := w.writer.WriteRune(w.outDelimiter); err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
+                }
+                <span class="cov8" title="1">if err := w.writeColumn(column); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+        <span class="cov8" title="1">_, err := w.writer.WriteString(w.endLine)
+        return err</span>
+}
+
+func (w *CSVWriter) writeColumn(column interface{}) error <span class="cov8" title="1">{
+        if column == nil </span><span class="cov0" title="0">{
+                var err error
+                if w.needNULL </span><span class="cov0" title="0">{
+                        _, err = w.writer.WriteString(w.outNULL)
+                }</span> else<span class="cov0" title="0"> {
+                        _, err = w.writer.WriteString("")
+                }</span>
+                <span class="cov0" title="0">return err</span>
+        }
+
+        <span class="cov8" title="1">str := ValString(column)
+        return w.writeColumnString(str)</span>
+}
+
+func (w *CSVWriter) writeColumnString(column string) error <span class="cov8" title="1">{
+        if !w.fieldNeedsQuotes(column) </span><span class="cov8" title="1">{
+                _, err := w.writer.WriteString(column)
+                return err
+        }</span>
+
+        <span class="cov8" title="1">if _, err := w.writer.WriteRune(w.outQuote); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">var err error
+        for _, r1 := range column </span><span class="cov8" title="1">{
+                switch r1 </span>{
+                case w.outQuote:<span class="cov8" title="1">
+                        _, err = w.writer.WriteString(string([]rune{w.outQuote, w.outQuote}))</span>
+                case '\r':<span class="cov8" title="1">
+                        if !w.outUseCRLF </span><span class="cov0" title="0">{
+                                err = w.writer.WriteByte('\r')
+                        }</span>
+                case '\n':<span class="cov8" title="1">
+                        if w.outUseCRLF </span><span class="cov8" title="1">{
+                                _, err = w.writer.WriteString("\r\n")
+                        }</span> else<span class="cov0" title="0"> {
+                                err = w.writer.WriteByte('\n')
+                        }</span>
+                default:<span class="cov8" title="1">
+                        _, err = w.writer.WriteRune(r1)</span>
+                }
+                <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+        <span class="cov8" title="1">_, err = w.writer.WriteRune(w.outQuote)
+        return err</span>
+}
+
+func (w *CSVWriter) fieldNeedsQuotes(field string) bool <span class="cov8" title="1">{
+        if w.outAllQuote </span><span class="cov8" title="1">{
+                return true
+        }</span>
+        <span class="cov8" title="1">if field == "" </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov8" title="1">if field == `\.` || strings.ContainsAny(field, w.needQuotes) </span><span class="cov8" title="1">{
+                return true
+        }</span>
+        <span class="cov8" title="1">r1, _ := utf8.DecodeRuneInString(field)
+        return unicode.IsSpace(r1)</span>
+}
+
+// PostWrite is flush.
+func (w *CSVWriter) PostWrite() error <span class="cov8" title="1">{
+        return w.writer.Flush()
+}</span>
+</pre>
+		
+		<pre class="file" id="file16" style="display: none">package trdsql
+
+import (
+        "encoding/hex"
+        "encoding/json"
+        "unicode/utf8"
+
+        "github.com/iancoleman/orderedmap"
+)
+
+// JSONWriter provides methods of the Writer interface.
+type JSONWriter struct {
+        writer   *json.Encoder
+        outNULL  string
+        results  []*orderedmap.OrderedMap
+        needNULL bool
+}
+
+// NewJSONWriter returns JSONWriter.
+func NewJSONWriter(writeOpts *WriteOpts) *JSONWriter <span class="cov8" title="1">{
+        w := &amp;JSONWriter{}
+        w.writer = json.NewEncoder(writeOpts.OutStream)
+        w.writer.SetIndent("", "  ")
+        w.needNULL = writeOpts.OutNeedNULL
+        w.outNULL = writeOpts.OutNULL
+        return w
+}</span>
+
+// PreWrite is area preparation.
+func (w *JSONWriter) PreWrite(columns []string, types []string) error <span class="cov8" title="1">{
+        w.results = make([]*orderedmap.OrderedMap, 0)
+        return nil
+}</span>
+
+// WriteRow is Addition to array.
+func (w *JSONWriter) WriteRow(values []interface{}, columns []string) error <span class="cov8" title="1">{
+        m := orderedmap.New()
+        for i, col := range values </span><span class="cov8" title="1">{
+                m.Set(columns[i], compatibleJSON(col, w.needNULL, w.outNULL))
+        }</span>
+        <span class="cov8" title="1">w.results = append(w.results, m)
+        return nil</span>
+}
+
+// CompatibleJSON converts the value to a JSON-compatible value.
+func compatibleJSON(v interface{}, needNULL bool, outNULL string) interface{} <span class="cov8" title="1">{
+        switch t := v.(type) </span>{
+        case []byte:<span class="cov8" title="1">
+                if isJSON(t) </span><span class="cov0" title="0">{
+                        return json.RawMessage(t)
+                }</span>
+                <span class="cov8" title="1">if ok := utf8.Valid(t); ok </span><span class="cov8" title="1">{
+                        return string(t)
+                }</span>
+                <span class="cov8" title="1">return `\x` + hex.EncodeToString(t)</span>
+        case string:<span class="cov8" title="1">
+                if isJSON([]byte(t)) </span><span class="cov0" title="0">{
+                        return json.RawMessage(t)
+                }</span>
+                <span class="cov8" title="1">return v</span>
+        default:<span class="cov0" title="0">
+                if needNULL </span><span class="cov0" title="0">{
+                        return outNULL
+                }</span>
+                <span class="cov0" title="0">return v</span>
+        }
+}
+
+// isJSON returns true if the byte array is JSON.
+func isJSON(s []byte) bool <span class="cov8" title="1">{
+        if len(s) == 0 </span><span class="cov0" title="0">{
+                return false
+        }</span>
+
+        // Except for JSONArray or JSONObject
+        <span class="cov8" title="1">if s[0] != '[' &amp;&amp; s[0] != '{' </span><span class="cov8" title="1">{
+                return false
+        }</span>
+
+        <span class="cov0" title="0">var js interface{}
+        err := json.Unmarshal(s, &amp;js)
+        return err == nil</span>
+}
+
+// PostWrite is Actual output.
+func (w *JSONWriter) PostWrite() error <span class="cov8" title="1">{
+        return w.writer.Encode(w.results)
+}</span>
+</pre>
+		
+		<pre class="file" id="file17" style="display: none">package trdsql
+
+import (
+        "encoding/json"
+
+        "github.com/iancoleman/orderedmap"
+)
+
+// JSONLWriter provides methods of the Writer interface.
+type JSONLWriter struct {
+        writer   *json.Encoder
+        outNULL  string
+        needNULL bool
+}
+
+// NewJSONLWriter returns JSONLWriter.
+func NewJSONLWriter(writeOpts *WriteOpts) *JSONLWriter <span class="cov8" title="1">{
+        w := &amp;JSONLWriter{}
+        w.writer = json.NewEncoder(writeOpts.OutStream)
+        w.needNULL = writeOpts.OutNeedNULL
+        w.outNULL = writeOpts.OutNULL
+        return w
+}</span>
+
+// PreWrite does nothing.
+func (w *JSONLWriter) PreWrite(columns []string, types []string) error <span class="cov8" title="1">{
+        return nil
+}</span>
+
+// WriteRow is write one JSONL.
+func (w *JSONLWriter) WriteRow(values []interface{}, columns []string) error <span class="cov8" title="1">{
+        m := orderedmap.New()
+        for i, col := range values </span><span class="cov8" title="1">{
+                m.Set(columns[i], compatibleJSON(col, w.needNULL, w.outNULL))
+        }</span>
+        <span class="cov8" title="1">return w.writer.Encode(m)</span>
+}
+
+// PostWrite does nothing.
+func (w *JSONLWriter) PostWrite() error <span class="cov8" title="1">{
+        return nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file18" style="display: none">package trdsql
+
+import (
+        "bufio"
+)
+
+// LTSVWriter provides methods of the Writer interface.
+type LTSVWriter struct {
+        writer    *bufio.Writer
+        outNULL   string
+        results   []string
+        delimiter rune
+        needNULL  bool
+}
+
+// NewLTSVWriter returns LTSVWriter.
+func NewLTSVWriter(writeOpts *WriteOpts) *LTSVWriter <span class="cov8" title="1">{
+        w := &amp;LTSVWriter{}
+        w.delimiter = '\t'
+        w.writer = bufio.NewWriter(writeOpts.OutStream)
+        w.needNULL = writeOpts.OutNeedNULL
+        w.outNULL = writeOpts.OutNULL
+        return w
+}</span>
+
+// PreWrite is area preparation.
+func (w *LTSVWriter) PreWrite(columns []string, types []string) error <span class="cov8" title="1">{
+        w.results = make([]string, len(columns))
+        return nil
+}</span>
+
+// WriteRow is row write.
+func (w *LTSVWriter) WriteRow(values []interface{}, labels []string) error <span class="cov8" title="1">{
+        for n, col := range values </span><span class="cov8" title="1">{
+                if n &gt; 0 </span><span class="cov8" title="1">{
+                        if _, err := w.writer.WriteRune(w.delimiter); err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
+                }
+                <span class="cov8" title="1">if _, err := w.writer.WriteString(labels[n]); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov8" title="1">if err := w.writer.WriteByte(':'); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                <span class="cov8" title="1">str := ""
+                if col == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
+                        str = w.outNULL
+                }</span> else<span class="cov8" title="1"> {
+                        str = ValString(col)
+                }</span>
+                <span class="cov8" title="1">if _, err := w.writer.WriteString(str); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+        <span class="cov8" title="1">return w.writer.WriteByte('\n')</span>
+}
+
+// PostWrite is flush.
+func (w *LTSVWriter) PostWrite() error <span class="cov8" title="1">{
+        return w.writer.Flush()
+}</span>
+</pre>
+		
+		<pre class="file" id="file19" style="display: none">package trdsql
+
+import (
+        "bufio"
+        "strconv"
+)
+
+// RAWWriter provides methods of the Writer interface.
+type RAWWriter struct {
+        writer    *bufio.Writer
+        delimiter string
+        endLine   string
+        outNULL   string
+        outHeader bool
+        needNULL  bool
+}
+
+// NewRAWWriter returns RAWWriter.
+func NewRAWWriter(writeOpts *WriteOpts) *RAWWriter <span class="cov8" title="1">{
+        var err error
+        w := &amp;RAWWriter{}
+        w.writer = bufio.NewWriter(writeOpts.OutStream)
+        w.delimiter, err = strconv.Unquote(`"` + writeOpts.OutDelimiter + `"`)
+        if err != nil </span><span class="cov0" title="0">{
+                debug.Printf("%s\n", err)
+        }</span>
+        <span class="cov8" title="1">w.outHeader = writeOpts.OutHeader
+        if writeOpts.OutUseCRLF </span><span class="cov0" title="0">{
+                w.endLine = "\r\n"
+        }</span> else<span class="cov8" title="1"> {
+                w.endLine = "\n"
+        }</span>
+        <span class="cov8" title="1">w.needNULL = writeOpts.OutNeedNULL
+        w.outNULL = writeOpts.OutNULL
+        return w</span>
+}
+
+// PreWrite is output of header and preparation.
+func (w *RAWWriter) PreWrite(columns []string, types []string) error <span class="cov8" title="1">{
+        if !w.outHeader </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">for n, col := range columns </span><span class="cov8" title="1">{
+                if n &gt; 0 </span><span class="cov8" title="1">{
+                        if _, err := w.writer.WriteString(w.delimiter); err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
+                }
+                <span class="cov8" title="1">if _, err := w.writer.WriteString(col); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+        <span class="cov8" title="1">_, err := w.writer.WriteString(w.endLine)
+        return err</span>
+}
+
+// WriteRow is row write.
+func (w *RAWWriter) WriteRow(values []interface{}, _ []string) error <span class="cov8" title="1">{
+        for n, col := range values </span><span class="cov8" title="1">{
+                if n &gt; 0 </span><span class="cov8" title="1">{
+                        if _, err := w.writer.WriteString(w.delimiter); err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
+                }
+                <span class="cov8" title="1">str := ""
+                if col == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
+                        str = w.outNULL
+                }</span> else<span class="cov8" title="1"> {
+                        str = ValString(col)
+                }</span>
+                <span class="cov8" title="1">if _, err := w.writer.WriteString(str); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+        <span class="cov8" title="1">return w.writer.WriteByte('\n')</span>
+}
+
+// PostWrite is flush.
+func (w *RAWWriter) PostWrite() error <span class="cov8" title="1">{
+        return w.writer.Flush()
+}</span>
+</pre>
+		
+		<pre class="file" id="file20" style="display: none">package trdsql
+
+// SliceWriter is a structure to receive the result in slice.
+type SliceWriter struct {
+        Table [][]interface{}
+}
+
+// NewSliceWriter return SliceWriter.
+func NewSliceWriter() *SliceWriter <span class="cov8" title="1">{
+        return &amp;SliceWriter{}
+}</span>
+
+// PreWrite prepares the area.
+func (w *SliceWriter) PreWrite(columns []string, types []string) error <span class="cov8" title="1">{
+        w.Table = make([][]interface{}, 0)
+        return nil
+}</span>
+
+// WriteRow stores the result in Table.
+func (w *SliceWriter) WriteRow(values []interface{}, columns []string) error <span class="cov8" title="1">{
+        row := make([]interface{}, len(values))
+        copy(row, values)
+        w.Table = append(w.Table, row)
+        return nil
+}</span>
+
+// PostWrite does nothing.
+func (w *SliceWriter) PostWrite() error <span class="cov8" title="1">{
+        return nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file21" style="display: none">package trdsql
+
+import (
+        "github.com/olekukonko/tablewriter"
+)
+
+// TWWriter provides methods of the Writer interface.
+type TWWriter struct {
+        writer   *tablewriter.Table
+        outNULL  string
+        results  []string
+        needNULL bool
+}
+
+// NewTWWriter returns TWWriter.
+func NewTWWriter(writeOpts *WriteOpts, markdown bool) *TWWriter <span class="cov8" title="1">{
+        w := &amp;TWWriter{}
+        w.writer = tablewriter.NewWriter(writeOpts.OutStream)
+        w.writer.SetAutoFormatHeaders(false)
+        w.writer.SetAutoWrapText(!writeOpts.OutNoWrap)
+        if markdown </span><span class="cov8" title="1">{
+                w.writer.SetBorders(tablewriter.Border{Left: true, Top: false, Right: true, Bottom: false})
+                w.writer.SetCenterSeparator("|")
+        }</span>
+        <span class="cov8" title="1">w.needNULL = writeOpts.OutNeedNULL
+        w.outNULL = writeOpts.OutNULL
+        return w</span>
+}
+
+// PreWrite is preparation.
+func (w *TWWriter) PreWrite(columns []string, types []string) error <span class="cov8" title="1">{
+        w.writer.SetHeader(columns)
+        w.results = make([]string, len(columns))
+
+        return nil
+}</span>
+
+// WriteRow is Addition to array.
+func (w *TWWriter) WriteRow(values []interface{}, columns []string) error <span class="cov8" title="1">{
+        for i, col := range values </span><span class="cov8" title="1">{
+                str := ""
+                if col == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
+                        str = w.outNULL
+                }</span> else<span class="cov8" title="1"> {
+                        str = ValString(col)
+                }</span>
+                <span class="cov8" title="1">w.results[i] = str</span>
+        }
+        <span class="cov8" title="1">w.writer.Append(w.results)
+        return nil</span>
+}
+
+// PostWrite is Actual output.
+func (w *TWWriter) PostWrite() error <span class="cov8" title="1">{
+        w.writer.Render()
+        return nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file22" style="display: none">package trdsql
+
+import (
+        "strings"
+
+        "github.com/noborus/tbln"
+)
+
+// TBLNWriter provides methods of the Writer interface.
+type TBLNWriter struct {
+        writer   *tbln.Writer
+        outNULL  string
+        results  []string
+        needNULL bool
+}
+
+// NewTBLNWriter returns TBLNWriter.
+func NewTBLNWriter(writeOpts *WriteOpts) *TBLNWriter <span class="cov8" title="1">{
+        w := &amp;TBLNWriter{}
+        w.writer = tbln.NewWriter(writeOpts.OutStream)
+        w.needNULL = writeOpts.OutNeedNULL
+        w.outNULL = writeOpts.OutNULL
+        return w
+}</span>
+
+// PreWrite is prepare tbln definition body.
+func (w *TBLNWriter) PreWrite(columns []string, types []string) error <span class="cov8" title="1">{
+        d := tbln.NewDefinition()
+
+        if err := d.SetNames(columns); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">if err := d.SetTypes(ConvertTypes(types)); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">if err := w.writer.WriteDefinition(d); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">w.results = make([]string, len(columns))
+        return nil</span>
+}
+
+// WriteRow is row write.
+func (w *TBLNWriter) WriteRow(values []interface{}, columns []string) error <span class="cov8" title="1">{
+        for i, col := range values </span><span class="cov8" title="1">{
+                str := ""
+                if col == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
+                        str = w.outNULL
+                }</span> else<span class="cov8" title="1"> {
+                        str = ValString(col)
+                }</span>
+                <span class="cov8" title="1">w.results[i] = strings.ReplaceAll(str, "\n", "\\n")</span>
+        }
+        <span class="cov8" title="1">return w.writer.WriteRow(w.results)</span>
+}
+
+// PostWrite is nil.
+func (w *TBLNWriter) PostWrite() error <span class="cov8" title="1">{
+        return nil
+}</span>
+
+// ConvertTypes is converts database types to common types.
+func ConvertTypes(dbTypes []string) []string <span class="cov8" title="1">{
+        ret := make([]string, len(dbTypes))
+        for i, t := range dbTypes </span><span class="cov8" title="1">{
+                ret[i] = convertType(t)
+        }</span>
+        <span class="cov8" title="1">return ret</span>
+}
+
+func convertType(dbType string) string <span class="cov8" title="1">{
+        switch strings.ToLower(dbType) </span>{
+        case "smallint", "integer", "int", "int2", "int4", "smallserial", "serial":<span class="cov8" title="1">
+                return "int"</span>
+        case "bigint", "int8", "bigserial":<span class="cov8" title="1">
+                return "bigint"</span>
+        case "float", "decimal", "numeric", "real", "double precision":<span class="cov8" title="1">
+                return "numeric"</span>
+        case "bool":<span class="cov8" title="1">
+                return "bool"</span>
+        case "timestamp", "timestamptz", "date", "time":<span class="cov8" title="1">
+                return "timestamp"</span>
+        case "string", "text", "char", "varchar":<span class="cov8" title="1">
+                return "text"</span>
+        default:<span class="cov8" title="1">
+                return "text"</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file23" style="display: none">package trdsql
+
+import (
+        "bufio"
+        "fmt"
+        "strings"
+
+        runewidth "github.com/mattn/go-runewidth"
+        "golang.org/x/term"
+)
+
+// VFWriter is Vertical Format output.
+type VFWriter struct {
+        writer    *bufio.Writer
+        outNULL   string
+        header    []string
+        termWidth int
+        hSize     int
+        count     int
+        needNULL  bool
+}
+
+// NewVFWriter returns VFWriter.
+func NewVFWriter(writeOpts *WriteOpts) *VFWriter <span class="cov8" title="1">{
+        var err error
+        w := &amp;VFWriter{}
+        w.writer = bufio.NewWriter(writeOpts.OutStream)
+        w.termWidth, _, err = term.GetSize(0)
+        if err != nil </span><span class="cov8" title="1">{
+                w.termWidth = 40
+        }</span>
+        <span class="cov8" title="1">w.needNULL = writeOpts.OutNeedNULL
+        w.outNULL = writeOpts.OutNULL
+        return w</span>
+}
+
+// PreWrite is preparation.
+func (w *VFWriter) PreWrite(columns []string, types []string) error <span class="cov8" title="1">{
+        w.header = make([]string, len(columns))
+        w.hSize = 0
+        for i, col := range columns </span><span class="cov8" title="1">{
+                if w.hSize &lt; runewidth.StringWidth(col) </span><span class="cov8" title="1">{
+                        w.hSize = runewidth.StringWidth(col)
+                }</span>
+                <span class="cov8" title="1">w.header[i] = col</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+// WriteRow is Actual output.
+func (w *VFWriter) WriteRow(values []interface{}, columns []string) error <span class="cov8" title="1">{
+        w.count++
+        _, err := fmt.Fprintf(w.writer,
+                "---[ %d]%s\n", w.count, strings.Repeat("-", (w.termWidth-16)))
+        if err != nil </span><span class="cov0" title="0">{
+                debug.Printf("%s\n", err)
+        }</span>
+        <span class="cov8" title="1">for i, col := range w.header </span><span class="cov8" title="1">{
+                v := w.hSize - runewidth.StringWidth(col)
+                str := ""
+                if values[i] == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
+                        str = w.outNULL
+                }</span> else<span class="cov8" title="1"> {
+                        str = ValString(values[i])
+                }</span>
+
+                <span class="cov8" title="1">_, err := fmt.Fprintf(w.writer,
+                        "%s%s | %-s\n",
+                        strings.Repeat(" ", v+2),
+                        col,
+                        str)
+                if err != nil </span><span class="cov0" title="0">{
+                        debug.Printf("%s\n", err)
+                }</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+// PostWrite is flush.
+func (w *VFWriter) PostWrite() error <span class="cov8" title="1">{
+        return w.writer.Flush()
+}</span>
+</pre>
+		
+		<pre class="file" id="file24" style="display: none">package trdsql
+
+import (
+        "io"
+        "log"
+)
+
+// Reader is wrap the reader.
+// Reader reads from tabular files.
+type Reader interface {
+        // Names returns column names.
+        Names() ([]string, error)
+        // Types returns column types.
+        Types() ([]string, error)
+        // PreReadRow is returns only columns that store preread rows.
+        PreReadRow() [][]interface{}
+        // ReadRow is read the rest of the row.
+        ReadRow(row []interface{}) ([]interface{}, error)
+}
+
+// ReadOpts represents options that determine the behavior of the reader.
+type ReadOpts struct {
+        // InDelimiter is the field delimiter.
+        // default is ','
+        InDelimiter string
+
+        // InNULL is a string to replace with NULL.
+        InNULL string
+
+        // InJQuery is a jq expression.
+        InJQuery string
+
+        // InFormat is read format.
+        // The supported format is CSV/LTSV/JSON/TBLN.
+        InFormat   Format
+        realFormat Format
+
+        // InPreRead is number of rows to read ahead.
+        // CSV/LTSV reads the specified number of rows to
+        // determine the number of columns.
+        InPreRead int
+
+        // InSkip is number of rows to skip.
+        // Skip reading specified number of lines.
+        InSkip int
+
+        // InLimitRead is limit read.
+        InLimitRead bool
+
+        // InHeader is true if there is a header.
+        // It is used as a column name.
+        InHeader bool
+        // InNeedNULL is true, replace InNULL with NULL.
+        InNeedNULL bool
+
+        // IsTemporary is a flag whether to make temporary table.
+        // default is true.
+        IsTemporary bool
+}
+
+// NewReadOpts Returns ReadOpts.
+func NewReadOpts(options ...ReadOpt) *ReadOpts <span class="cov8" title="1">{
+        readOpts := &amp;ReadOpts{
+                InFormat:    GUESS,
+                InPreRead:   1,
+                InLimitRead: false,
+                InSkip:      0,
+                InDelimiter: ",",
+                InHeader:    false,
+                IsTemporary: true,
+                InJQuery:    "",
+                InNeedNULL:  false,
+                InNULL:      "",
+        }
+        for _, option := range options </span><span class="cov8" title="1">{
+                option(readOpts)
+        }</span>
+        <span class="cov8" title="1">return readOpts</span>
+}
+
+// ReadOpt returns a *ReadOpts structure.
+// Used when calling NewImporter.
+type ReadOpt func(*ReadOpts)
+
+// InFormat is read format.
+func InFormat(f Format) ReadOpt <span class="cov8" title="1">{
+        return func(args *ReadOpts) </span><span class="cov8" title="1">{
+                args.InFormat = f
+        }</span>
+}
+
+// InPreRead is number of lines to read ahead.
+func InPreRead(p int) ReadOpt <span class="cov8" title="1">{
+        return func(args *ReadOpts) </span><span class="cov8" title="1">{
+                args.InPreRead = p
+        }</span>
+}
+
+func InLimitRead(p bool) ReadOpt <span class="cov8" title="1">{
+        return func(args *ReadOpts) </span><span class="cov8" title="1">{
+                args.InLimitRead = p
+        }</span>
+}
+
+// InJQ is jq expression.
+func InJQ(p string) ReadOpt <span class="cov8" title="1">{
+        return func(args *ReadOpts) </span><span class="cov8" title="1">{
+                args.InJQuery = p
+        }</span>
+}
+
+// InSkip is number of lines to skip.
+func InSkip(s int) ReadOpt <span class="cov8" title="1">{
+        return func(args *ReadOpts) </span><span class="cov8" title="1">{
+                args.InSkip = s
+        }</span>
+}
+
+// InDelimiter is the field delimiter.
+func InDelimiter(d string) ReadOpt <span class="cov8" title="1">{
+        return func(args *ReadOpts) </span><span class="cov8" title="1">{
+                args.InDelimiter = d
+        }</span>
+}
+
+// InHeader is true if there is a header.
+func InHeader(h bool) ReadOpt <span class="cov8" title="1">{
+        return func(args *ReadOpts) </span><span class="cov8" title="1">{
+                args.InHeader = h
+        }</span>
+}
+
+// InNeedNULL sets a flag as to whether it should be replaced with NULL.
+func InNeedNULL(n bool) ReadOpt <span class="cov8" title="1">{
+        return func(args *ReadOpts) </span><span class="cov8" title="1">{
+                args.InNeedNULL = n
+        }</span>
+}
+
+// In NULL is a string to replace with NULL.
+func InNULL(s string) ReadOpt <span class="cov8" title="1">{
+        return func(args *ReadOpts) </span><span class="cov8" title="1">{
+                args.InNULL = s
+        }</span>
+}
+
+// IsTemporary is a flag whether to make temporary table.
+func IsTemporary(t bool) ReadOpt <span class="cov0" title="0">{
+        return func(args *ReadOpts) </span><span class="cov0" title="0">{
+                args.IsTemporary = t
+        }</span>
+}
+
+// NewReader returns an Reader interface
+// depending on the file to be imported.
+func NewReader(reader io.Reader, readOpts *ReadOpts) (Reader, error) <span class="cov8" title="1">{
+        if reader == nil </span><span class="cov0" title="0">{
+                return nil, ErrNoReader
+        }</span>
+        <span class="cov8" title="1">switch readOpts.realFormat </span>{
+        case CSV:<span class="cov8" title="1">
+                return NewCSVReader(reader, readOpts)</span>
+        case TSV:<span class="cov0" title="0">
+                readOpts.InDelimiter = "\t"
+                return NewCSVReader(reader, readOpts)</span>
+        case PSV:<span class="cov0" title="0">
+                readOpts.InDelimiter = "|"
+                return NewCSVReader(reader, readOpts)</span>
+        case LTSV:<span class="cov8" title="1">
+                return NewLTSVReader(reader, readOpts)</span>
+        case JSON:<span class="cov8" title="1">
+                return NewJSONReader(reader, readOpts)</span>
+        case TBLN:<span class="cov8" title="1">
+                return NewTBLNReader(reader, readOpts)</span>
+        case WIDTH:<span class="cov0" title="0">
+                return NewGWReader(reader, readOpts)</span>
+        default:<span class="cov8" title="1">
+                return nil, ErrUnknownFormat</span>
+        }
+}
+
+func skipRead(r Reader, skipNum int) <span class="cov8" title="1">{
+        skip := make([]interface{}, 1)
+        for i := 0; i &lt; skipNum; i++ </span><span class="cov8" title="1">{
+                row, err := r.ReadRow(skip)
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Printf("ERROR: skip error %s", err)
+                        break</span>
+                }
+                <span class="cov8" title="1">debug.Printf("Skip row:%s\n", row)</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file25" style="display: none">package trdsql
+
+import (
+        "encoding/hex"
+        "fmt"
+        "strconv"
+        "time"
+        "unicode/utf8"
+)
+
+// ValString converts database value to string.
+func ValString(v interface{}) string <span class="cov8" title="1">{
+        switch t := v.(type) </span>{
+        case nil:<span class="cov8" title="1">
+                return ""</span>
+        case string:<span class="cov8" title="1">
+                return t</span>
+        case []byte:<span class="cov8" title="1">
+                if ok := utf8.Valid(t); ok </span><span class="cov8" title="1">{
+                        return string(t)
+                }</span>
+                <span class="cov8" title="1">return `\x` + hex.EncodeToString(t)</span>
+        case int:<span class="cov8" title="1">
+                return strconv.Itoa(t)</span>
+        case int32:<span class="cov0" title="0">
+                return strconv.FormatInt(int64(t), 10)</span>
+        case int64:<span class="cov8" title="1">
+                return strconv.FormatInt(t, 10)</span>
+        case time.Time:<span class="cov8" title="1">
+                return t.Format(time.RFC3339)</span>
+        default:<span class="cov8" title="1">
+                return fmt.Sprint(v)</span>
+        }
+}
+
+func replaceNULL(nullString string, v interface{}) interface{} <span class="cov8" title="1">{
+        switch t := v.(type) </span>{
+        case nil:<span class="cov0" title="0">
+                return nil</span>
+        case string:<span class="cov8" title="1">
+                if t == nullString </span><span class="cov8" title="1">{
+                        return nil
+                }</span>
+        case []byte:<span class="cov8" title="1">
+                if string(t) == nullString </span><span class="cov8" title="1">{
+                        return nil
+                }</span>
+        }
+        <span class="cov8" title="1">return v</span>
+}
+</pre>
+		
+		<pre class="file" id="file26" style="display: none">// Package trdsql implements execute SQL queries on tabular data.
+//
+// trdsql imports tabular data into a database,
+// executes SQL queries, and executes exports.
+package trdsql
+
+import (
+        "context"
+        "fmt"
+        "log"
+)
+
+// AppName is used for command names.
+var AppName = "trdsql"
+
+// TRDSQL represents DB definition and Importer/Exporter interface.
+type TRDSQL struct {
+        // Importer is interface of processing to
+        // import(create/insert) data.
+        Importer Importer
+        // Exporter is interface export to the process of
+        //  export(select) from the database.
+        Exporter Exporter
+
+        // Driver is database driver name(sqlite3/mysql/postgres).
+        Driver string
+        // Dsn is data source name.
+        Dsn string
+}
+
+// NewTRDSQL returns a new TRDSQL structure.
+func NewTRDSQL(im Importer, ex Exporter) *TRDSQL <span class="cov8" title="1">{
+        return &amp;TRDSQL{
+                Driver:   "sqlite3",
+                Dsn:      "",
+                Importer: im,
+                Exporter: ex,
+        }
+}</span>
+
+// Format represents the import/export format.
+type Format int
+
+// Represents Format.
+const (
+        // import (guesses for import format).
+        GUESS Format = iota
+
+        // import/export
+        // Format using go standard CSV library.
+        CSV
+
+        // import/export
+        // Labeled Tab-separated Values.
+        LTSV
+
+        // import/export
+        // Format using go standard JSON library.
+        JSON
+
+        // import/export
+        // TBLN format(https://tbln.dev).
+        TBLN
+
+        // import
+        // Format using guesswidth library.
+        WIDTH
+
+        // export
+        // Output as it is.
+        // Multiple characters can be selected as delimiter.
+        RAW
+
+        // export
+        // MarkDown format.
+        MD
+
+        // export
+        // ASCII Table format.
+        AT
+
+        // export
+        // Vertical format.
+        VF
+
+        // export
+        // JSON Lines format(http://jsonlines.org/).
+        JSONL
+
+        // import
+        // Tab-Separated Values format.
+        TSV
+
+        // import
+        // Pipe-Separated Values format.
+        PSV
+)
+
+func (f Format) String() string <span class="cov8" title="1">{
+        switch f </span>{
+        case GUESS:<span class="cov0" title="0">
+                return "GUESS"</span>
+        case CSV:<span class="cov8" title="1">
+                return "CSV"</span>
+        case LTSV:<span class="cov8" title="1">
+                return "LTSV"</span>
+        case JSON:<span class="cov8" title="1">
+                return "JSON"</span>
+        case TBLN:<span class="cov8" title="1">
+                return "TBLN"</span>
+        case WIDTH:<span class="cov0" title="0">
+                return "WIDTH"</span>
+        case RAW:<span class="cov8" title="1">
+                return "RAW"</span>
+        case MD:<span class="cov8" title="1">
+                return "MD"</span>
+        case AT:<span class="cov8" title="1">
+                return "AT"</span>
+        case VF:<span class="cov8" title="1">
+                return "VF"</span>
+        case JSONL:<span class="cov8" title="1">
+                return "JSONL"</span>
+        case TSV:<span class="cov0" title="0">
+                return "TSV"</span>
+        case PSV:<span class="cov0" title="0">
+                return "PSV"</span>
+        default:<span class="cov8" title="1">
+                return "Unknown"</span>
+        }
+}
+
+// Exec is actually executed.
+func (trd *TRDSQL) Exec(sql string) error <span class="cov8" title="1">{
+        ctx := context.Background()
+        return trd.ExecContext(ctx, sql)
+}</span>
+
+// ExecContext is actually executed.
+func (trd *TRDSQL) ExecContext(ctx context.Context, sql string) error <span class="cov8" title="1">{
+        db, err := Connect(trd.Driver, trd.Dsn)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("connect: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
+                if deferr := db.Disconnect(); deferr != nil </span><span class="cov0" title="0">{
+                        log.Printf("disconnect: %s", deferr)
+                }</span>
+        }()
+
+        <span class="cov8" title="1">db.Tx, err = db.BeginTx(ctx, nil)
+        if err != nil </span><span class="cov8" title="1">{
+                return fmt.Errorf("begin: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">if trd.Importer != nil </span><span class="cov8" title="1">{
+                sql, err = trd.Importer.ImportContext(ctx, db, sql)
+                if err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("import: %w", err)
+                }</span>
+        }
+
+        <span class="cov8" title="1">if trd.Exporter != nil </span><span class="cov8" title="1">{
+                if err := trd.Exporter.ExportContext(ctx, db, sql); err != nil </span><span class="cov8" title="1">{
+                        return fmt.Errorf("export: %w", err)
+                }</span>
+        }
+
+        <span class="cov8" title="1">if err := db.Tx.Commit(); err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("commit: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file27" style="display: none">package trdsql
+
+import (
+        "io"
+        "os"
+)
+
+// Writer is an interface that wraps the Write method that writes from the database to a file.
+// Writer is a group of methods called from Export.
+type Writer interface {
+        // PreWrite is called first to write.
+        // The arguments are a list of column names and a list of type names.
+        PreWrite(columns []string, types []string) error
+        // WriteRow is row write.
+        WriteRow(row []interface{}, columns []string) error
+        // PostWrite is called last in the write.
+        PostWrite() error
+}
+
+// WriteOpts represents options that determine the behavior of the writer.
+type WriteOpts struct {
+        // OutStream is the output destination.
+        OutStream io.Writer
+        // ErrStream is the error output destination.
+        ErrStream io.Writer
+
+        // OutDelimiter is the output delimiter (Use only CSV and Raw).
+        OutDelimiter string
+        // OutQuote is the output quote character (Use only CSV).
+        OutQuote string
+        // OutNeedNULL is true, replace NULL with OutNULL.
+        OutNULL string
+        // OutFormat is the writing format.
+        OutFormat Format
+        // OutAllQuotes is true if Enclose all fields (Use only CSV).
+        OutAllQuotes bool
+        // True to use \r\n as the line terminator (Use only CSV).
+        OutUseCRLF bool
+        // OutHeader is true if it outputs a header(Use only CSV and Raw).
+        OutHeader bool
+        // OutNoWrap is true, do not wrap long columns(Use only AT and MD).
+        OutNoWrap   bool
+        OutNeedNULL bool
+}
+
+// WriteOpt is a function to set WriteOpts.
+type WriteOpt func(*WriteOpts)
+
+// OutFormat sets Format.
+func OutFormat(f Format) WriteOpt <span class="cov8" title="1">{
+        return func(args *WriteOpts) </span><span class="cov8" title="1">{
+                args.OutFormat = f
+        }</span>
+}
+
+// OutDelimiter sets delimiter.
+func OutDelimiter(d string) WriteOpt <span class="cov8" title="1">{
+        return func(args *WriteOpts) </span><span class="cov8" title="1">{
+                args.OutDelimiter = d
+        }</span>
+}
+
+// OutQuote sets quote.
+func OutQuote(q string) WriteOpt <span class="cov8" title="1">{
+        return func(args *WriteOpts) </span><span class="cov8" title="1">{
+                args.OutQuote = q
+        }</span>
+}
+
+// OutUseCRLF sets use CRLF.
+func OutUseCRLF(c bool) WriteOpt <span class="cov8" title="1">{
+        return func(args *WriteOpts) </span><span class="cov8" title="1">{
+                args.OutUseCRLF = c
+        }</span>
+}
+
+// OutAllQuotes sets all quotes.
+func OutAllQuotes(a bool) WriteOpt <span class="cov8" title="1">{
+        return func(args *WriteOpts) </span><span class="cov8" title="1">{
+                args.OutAllQuotes = a
+        }</span>
+}
+
+// OutHeader sets flag to output header.
+func OutHeader(h bool) WriteOpt <span class="cov8" title="1">{
+        return func(args *WriteOpts) </span><span class="cov8" title="1">{
+                args.OutHeader = h
+        }</span>
+}
+
+// OutNoWrap sets flag to output do not wrap long columns.
+func OutNoWrap(w bool) WriteOpt <span class="cov8" title="1">{
+        return func(args *WriteOpts) </span><span class="cov8" title="1">{
+                args.OutNoWrap = w
+        }</span>
+}
+
+// OutNeedNULL sets a flag to replace NULL.
+func OutNeedNULL(n bool) WriteOpt <span class="cov8" title="1">{
+        return func(args *WriteOpts) </span><span class="cov8" title="1">{
+                args.OutNeedNULL = n
+        }</span>
+}
+
+// OutNULL sets the output NULL string.
+func OutNULL(s string) WriteOpt <span class="cov8" title="1">{
+        return func(args *WriteOpts) </span><span class="cov8" title="1">{
+                args.OutNULL = s
+        }</span>
+}
+
+// OutStream sets the output destination.
+func OutStream(w io.Writer) WriteOpt <span class="cov8" title="1">{
+        return func(args *WriteOpts) </span><span class="cov8" title="1">{
+                args.OutStream = w
+        }</span>
+}
+
+// ErrStream sets the error output destination.
+func ErrStream(w io.Writer) WriteOpt <span class="cov8" title="1">{
+        return func(args *WriteOpts) </span><span class="cov8" title="1">{
+                args.ErrStream = w
+        }</span>
+}
+
+// NewWriter returns a Writer interface.
+// The argument is an option of Functional Option Pattern.
+//
+// usage:
+//
+//        NewWriter(
+//                trdsql.OutFormat(trdsql.CSV),
+//                trdsql.OutHeader(true),
+//                trdsql.OutDelimiter(";"),
+//        )
+func NewWriter(options ...WriteOpt) Writer <span class="cov8" title="1">{
+        writeOpts := &amp;WriteOpts{
+                OutFormat:    CSV,
+                OutDelimiter: ",",
+                OutQuote:     "\"",
+                OutAllQuotes: false,
+                OutUseCRLF:   false,
+                OutHeader:    false,
+                OutNeedNULL:  false,
+                OutNULL:      "",
+                OutStream:    os.Stdout,
+                ErrStream:    os.Stderr,
+        }
+        for _, option := range options </span><span class="cov8" title="1">{
+                option(writeOpts)
+        }</span>
+        <span class="cov8" title="1">switch writeOpts.OutFormat </span>{
+        case LTSV:<span class="cov8" title="1">
+                return NewLTSVWriter(writeOpts)</span>
+        case JSON:<span class="cov8" title="1">
+                return NewJSONWriter(writeOpts)</span>
+        case RAW:<span class="cov8" title="1">
+                return NewRAWWriter(writeOpts)</span>
+        case MD:<span class="cov8" title="1">
+                return NewTWWriter(writeOpts, true)</span>
+        case AT:<span class="cov8" title="1">
+                return NewTWWriter(writeOpts, false)</span>
+        case VF:<span class="cov8" title="1">
+                return NewVFWriter(writeOpts)</span>
+        case TBLN:<span class="cov8" title="1">
+                return NewTBLNWriter(writeOpts)</span>
+        case JSONL:<span class="cov8" title="1">
+                return NewJSONLWriter(writeOpts)</span>
+        case CSV:<span class="cov8" title="1">
+                return NewCSVWriter(writeOpts)</span>
+        default:<span class="cov0" title="0">
+                return NewCSVWriter(writeOpts)</span>
+        }
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
