@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/noborus/trdsql/analyze.go (80.2%)</option>
 				
-				<option value="file1">github.com/noborus/trdsql/cmd/cmd.go (88.2%)</option>
+				<option value="file1">github.com/noborus/trdsql/cmd/cmd.go (87.6%)</option>
 				
 				<option value="file2">github.com/noborus/trdsql/cmd/config.go (80.0%)</option>
 				
@@ -103,13 +103,15 @@
 				
 				<option value="file23">github.com/noborus/trdsql/output_vertical.go (90.3%)</option>
 				
-				<option value="file24">github.com/noborus/trdsql/reader.go (77.3%)</option>
+				<option value="file24">github.com/noborus/trdsql/output_yaml.go (0.0%)</option>
 				
-				<option value="file25">github.com/noborus/trdsql/strings.go (88.9%)</option>
+				<option value="file25">github.com/noborus/trdsql/reader.go (77.3%)</option>
 				
-				<option value="file26">github.com/noborus/trdsql/trdsql.go (78.4%)</option>
+				<option value="file26">github.com/noborus/trdsql/strings.go (88.9%)</option>
 				
-				<option value="file27">github.com/noborus/trdsql/writer.go (97.2%)</option>
+				<option value="file27">github.com/noborus/trdsql/trdsql.go (76.3%)</option>
+				
+				<option value="file28">github.com/noborus/trdsql/writer.go (94.6%)</option>
 				
 				</select>
 			</div>
@@ -483,6 +485,7 @@ func (cli Cli) Run(args []string) int <span class="cov8" title="1">{
         flags.BoolVar(&amp;outFlag.JSON, "ojson", false, "JSON format for output.")
         flags.BoolVar(&amp;outFlag.TBLN, "otbln", false, "TBLN format for output.")
         flags.BoolVar(&amp;outFlag.JSONL, "ojsonl", false, "JSON lines format for output.")
+        flags.BoolVar(&amp;outFlag.YAML, "oyaml", false, "YAML format for output.")
 
         if err := flags.Parse(args[1:]); err != nil </span><span class="cov0" title="0">{
                 log.Printf("ERROR: %s", err)
@@ -851,6 +854,7 @@ type outputFlag struct {
         LTSV  bool
         JSON  bool
         JSONL bool
+        YAML  bool
         TBLN  bool
         AT    bool
         MD    bool
@@ -877,6 +881,8 @@ func outputFormat(o outputFlag) trdsql.Format <span class="cov8" title="1">{
                 return trdsql.TBLN</span>
         case o.JSONL:<span class="cov8" title="1">
                 return trdsql.JSONL</span>
+        case o.YAML:<span class="cov0" title="0">
+                return trdsql.YAML</span>
         case o.CSV:<span class="cov8" title="1">
                 return trdsql.CSV</span>
         default:<span class="cov8" title="1">
@@ -886,7 +892,7 @@ func outputFormat(o outputFlag) trdsql.Format <span class="cov8" title="1">{
 
 func isOutFormat(name string) bool <span class="cov8" title="1">{
         switch name </span>{
-        case "ocsv", "oltsv", "ojson", "ojsonl", "otbln", "oat", "omd", "ovf", "oraw":<span class="cov8" title="1">
+        case "ocsv", "oltsv", "ojson", "ojsonl", "oyaml", "otbln", "oat", "omd", "ovf", "oraw":<span class="cov8" title="1">
                 return true</span>
         }
         <span class="cov8" title="1">return false</span>
@@ -918,6 +924,8 @@ func outGuessFormat(fileName string) trdsql.Format <span class="cov8" title="1">
                         return trdsql.VF</span>
                 case "JSONL":<span class="cov8" title="1">
                         return trdsql.JSONL</span>
+                case "YAML", "YML":<span class="cov0" title="0">
+                        return trdsql.YAML</span>
                 }
                 <span class="cov8" title="1">fileName = fileName[0 : len(fileName)-len(dotExt)]</span>
         }
@@ -3916,6 +3924,47 @@ func (w *VFWriter) PostWrite() error <span class="cov8" title="1">{
 		<pre class="file" id="file24" style="display: none">package trdsql
 
 import (
+        yaml "github.com/goccy/go-yaml"
+)
+
+// YAMLWriter provides methods of the Writer interface.
+type YAMLWriter struct {
+        writer  *yaml.Encoder
+        results []map[string]interface{}
+}
+
+// NewYAMLWriter returns YAMLWriter.
+func NewYAMLWriter(writeOpts *WriteOpts) *YAMLWriter <span class="cov0" title="0">{
+        w := &amp;YAMLWriter{}
+        w.writer = yaml.NewEncoder(writeOpts.OutStream)
+        return w
+}</span>
+
+// PreWrite is area preparation.
+func (w *YAMLWriter) PreWrite(columns []string, types []string) error <span class="cov0" title="0">{
+        w.results = make([]map[string]interface{}, 0)
+        return nil
+}</span>
+
+// WriteRow is Addition to array.
+func (w *YAMLWriter) WriteRow(values []interface{}, columns []string) error <span class="cov0" title="0">{
+        m := make(map[string]interface{})
+        for i, col := range values </span><span class="cov0" title="0">{
+                m[columns[i]] = col
+        }</span>
+        <span class="cov0" title="0">w.results = append(w.results, m)
+        return nil</span>
+}
+
+// PostWrite is Actual output.
+func (w *YAMLWriter) PostWrite() error <span class="cov0" title="0">{
+        return w.writer.Encode(w.results)
+}</span>
+</pre>
+		
+		<pre class="file" id="file25" style="display: none">package trdsql
+
+import (
         "io"
         "log"
 )
@@ -4107,7 +4156,7 @@ func skipRead(r Reader, skipNum int) <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file25" style="display: none">package trdsql
+		<pre class="file" id="file26" style="display: none">package trdsql
 
 import (
         "encoding/hex"
@@ -4159,7 +4208,7 @@ func replaceNULL(nullString string, v interface{}) interface{} <span class="cov8
 }
 </pre>
 		
-		<pre class="file" id="file26" style="display: none">// Package trdsql implements execute SQL queries on tabular data.
+		<pre class="file" id="file27" style="display: none">// Package trdsql implements execute SQL queries on tabular data.
 //
 // trdsql imports tabular data into a database,
 // executes SQL queries, and executes exports.
@@ -4248,6 +4297,10 @@ const (
         // JSON Lines format(http://jsonlines.org/).
         JSONL
 
+        // export
+        // YAML format.
+        YAML
+
         // import
         // Tab-Separated Values format.
         TSV
@@ -4285,6 +4338,8 @@ func (f Format) String() string <span class="cov8" title="1">{
                 return "TSV"</span>
         case PSV:<span class="cov0" title="0">
                 return "PSV"</span>
+        case YAML:<span class="cov0" title="0">
+                return "YAML"</span>
         default:<span class="cov8" title="1">
                 return "Unknown"</span>
         }
@@ -4335,7 +4390,7 @@ func (trd *TRDSQL) ExecContext(ctx context.Context, sql string) error <span clas
 }
 </pre>
 		
-		<pre class="file" id="file27" style="display: none">package trdsql
+		<pre class="file" id="file28" style="display: none">package trdsql
 
 import (
         "io"
@@ -4491,6 +4546,8 @@ func NewWriter(options ...WriteOpt) Writer <span class="cov8" title="1">{
                 return NewLTSVWriter(writeOpts)</span>
         case JSON:<span class="cov8" title="1">
                 return NewJSONWriter(writeOpts)</span>
+        case YAML:<span class="cov0" title="0">
+                return NewYAMLWriter(writeOpts)</span>
         case RAW:<span class="cov8" title="1">
                 return NewRAWWriter(writeOpts)</span>
         case MD:<span class="cov8" title="1">
