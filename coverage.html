@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/noborus/trdsql/analyze.go (80.2%)</option>
 				
-				<option value="file1">github.com/noborus/trdsql/cmd/cmd.go (87.6%)</option>
+				<option value="file1">github.com/noborus/trdsql/cmd/cmd.go (87.3%)</option>
 				
 				<option value="file2">github.com/noborus/trdsql/cmd/config.go (80.0%)</option>
 				
@@ -67,7 +67,7 @@
 				
 				<option value="file5">github.com/noborus/trdsql/exporter.go (79.4%)</option>
 				
-				<option value="file6">github.com/noborus/trdsql/importer.go (87.0%)</option>
+				<option value="file6">github.com/noborus/trdsql/importer.go (86.6%)</option>
 				
 				<option value="file7">github.com/noborus/trdsql/importer_buffer.go (82.4%)</option>
 				
@@ -85,33 +85,35 @@
 				
 				<option value="file14">github.com/noborus/trdsql/input_tbln.go (90.5%)</option>
 				
-				<option value="file15">github.com/noborus/trdsql/output_csv.go (80.8%)</option>
+				<option value="file15">github.com/noborus/trdsql/input_yaml.go (0.0%)</option>
 				
-				<option value="file16">github.com/noborus/trdsql/output_json.go (72.7%)</option>
+				<option value="file16">github.com/noborus/trdsql/output_csv.go (80.8%)</option>
 				
-				<option value="file17">github.com/noborus/trdsql/output_jsonl.go (100.0%)</option>
+				<option value="file17">github.com/noborus/trdsql/output_json.go (72.7%)</option>
 				
-				<option value="file18">github.com/noborus/trdsql/output_ltsv.go (79.2%)</option>
+				<option value="file18">github.com/noborus/trdsql/output_jsonl.go (100.0%)</option>
 				
-				<option value="file19">github.com/noborus/trdsql/output_raw.go (80.0%)</option>
+				<option value="file19">github.com/noborus/trdsql/output_ltsv.go (79.2%)</option>
 				
-				<option value="file20">github.com/noborus/trdsql/output_slice.go (100.0%)</option>
+				<option value="file20">github.com/noborus/trdsql/output_raw.go (80.0%)</option>
 				
-				<option value="file21">github.com/noborus/trdsql/output_tablewriter.go (95.7%)</option>
+				<option value="file21">github.com/noborus/trdsql/output_slice.go (100.0%)</option>
 				
-				<option value="file22">github.com/noborus/trdsql/output_tbln.go (88.2%)</option>
+				<option value="file22">github.com/noborus/trdsql/output_tablewriter.go (95.7%)</option>
 				
-				<option value="file23">github.com/noborus/trdsql/output_vertical.go (90.3%)</option>
+				<option value="file23">github.com/noborus/trdsql/output_tbln.go (88.2%)</option>
 				
-				<option value="file24">github.com/noborus/trdsql/output_yaml.go (100.0%)</option>
+				<option value="file24">github.com/noborus/trdsql/output_vertical.go (90.3%)</option>
 				
-				<option value="file25">github.com/noborus/trdsql/reader.go (77.3%)</option>
+				<option value="file25">github.com/noborus/trdsql/output_yaml.go (100.0%)</option>
 				
-				<option value="file26">github.com/noborus/trdsql/strings.go (88.9%)</option>
+				<option value="file26">github.com/noborus/trdsql/reader.go (75.6%)</option>
 				
-				<option value="file27">github.com/noborus/trdsql/trdsql.go (76.3%)</option>
+				<option value="file27">github.com/noborus/trdsql/strings.go (88.9%)</option>
 				
-				<option value="file28">github.com/noborus/trdsql/writer.go (97.3%)</option>
+				<option value="file28">github.com/noborus/trdsql/trdsql.go (76.3%)</option>
+				
+				<option value="file29">github.com/noborus/trdsql/writer.go (97.3%)</option>
 				
 				</select>
 			</div>
@@ -462,6 +464,7 @@ func (cli Cli) Run(args []string) int <span class="cov8" title="1">{
         flags.BoolVar(&amp;inFlag.CSV, "icsv", false, "CSV format for input.")
         flags.BoolVar(&amp;inFlag.LTSV, "iltsv", false, "LTSV format for input.")
         flags.BoolVar(&amp;inFlag.JSON, "ijson", false, "JSON format for input.")
+        flags.BoolVar(&amp;inFlag.YAML, "iyaml", false, "YAML format for input.")
         flags.BoolVar(&amp;inFlag.TBLN, "itbln", false, "TBLN format for input.")
         flags.BoolVar(&amp;inFlag.WIDTH, "iwidth", false, "width specification format for input.")
 
@@ -818,6 +821,7 @@ type inputFlag struct {
         CSV   bool
         LTSV  bool
         JSON  bool
+        YAML  bool
         TBLN  bool
         WIDTH bool
 }
@@ -831,6 +835,8 @@ func inputFormat(i inputFlag) trdsql.Format <span class="cov8" title="1">{
                 return trdsql.LTSV</span>
         case i.JSON:<span class="cov8" title="1">
                 return trdsql.JSON</span>
+        case i.YAML:<span class="cov0" title="0">
+                return trdsql.YAML</span>
         case i.TBLN:<span class="cov8" title="1">
                 return trdsql.TBLN</span>
         case i.WIDTH:<span class="cov0" title="0">
@@ -842,7 +848,7 @@ func inputFormat(i inputFlag) trdsql.Format <span class="cov8" title="1">{
 
 func isInFormat(name string) bool <span class="cov8" title="1">{
         switch name </span>{
-        case "ig", "icsv", "iltsv", "ijson", "itbln", "iwidth":<span class="cov8" title="1">
+        case "ig", "icsv", "iltsv", "ijson", "iyaml", "itbln", "iwidth":<span class="cov8" title="1">
                 return true</span>
         }
         <span class="cov8" title="1">return false</span>
@@ -1612,6 +1618,8 @@ var (
         ErrNoMatchFound = errors.New("no match found")
         // ErrNonDefinition is returned when there is no definition.
         ErrNonDefinition = errors.New("no definition")
+        // ErrInvalidYAML is returned when the YAML is invalid.
+        ErrInvalidYAML = errors.New("invalid YAML")
 )
 
 // Importer is the interface import data into the database.
@@ -1890,6 +1898,8 @@ func guessFormat(fileName string) Format <span class="cov8" title="1">{
                         return LTSV</span>
                 case "JSON", "JSONL":<span class="cov8" title="1">
                         return JSON</span>
+                case "YAML", "YML":<span class="cov0" title="0">
+                        return YAML</span>
                 case "TBLN":<span class="cov8" title="1">
                         return TBLN</span>
                 case "WIDTH":<span class="cov0" title="0">
@@ -3219,6 +3229,201 @@ func (r *TBLNRead) recToRow(rec []string) []interface{} <span class="cov8" title
 		<pre class="file" id="file15" style="display: none">package trdsql
 
 import (
+        "errors"
+        "io"
+        "log"
+
+        "github.com/goccy/go-yaml"
+)
+
+// YAMLReader provides methods of the Reader interface.
+type YAMLReader struct {
+        reader    *yaml.Decoder
+        already   map[string]bool
+        inNULL    string
+        preRead   []map[string]interface{}
+        names     []string
+        types     []string
+        limitRead bool
+        needNULL  bool
+}
+
+// NewYAMLReader returns YAMLReader and error.
+func NewYAMLReader(reader io.Reader, opts *ReadOpts) (*YAMLReader, error) <span class="cov0" title="0">{
+        r := &amp;YAMLReader{}
+        r.reader = yaml.NewDecoder(reader)
+        r.already = make(map[string]bool)
+        var top interface{}
+
+        r.limitRead = opts.InLimitRead
+        r.needNULL = opts.InNeedNULL
+        r.inNULL = opts.InNULL
+
+        for i := 0; i &lt; opts.InPreRead; i++ </span><span class="cov0" title="0">{
+                if err := r.reader.Decode(&amp;top); err != nil </span><span class="cov0" title="0">{
+                        if !errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
+                                return r, err
+                        }</span>
+                        <span class="cov0" title="0">debug.Printf(err.Error())
+                        return r, nil</span>
+                }
+                <span class="cov0" title="0">if err := r.readAhead(top); err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+        }
+
+        <span class="cov0" title="0">return r, nil</span>
+}
+
+// Names returns column names.
+func (r *YAMLReader) Names() ([]string, error) <span class="cov0" title="0">{
+        return r.names, nil
+}</span>
+
+// Types returns column types.
+// All YAML types return the DefaultDBType.
+func (r *YAMLReader) Types() ([]string, error) <span class="cov0" title="0">{
+        r.types = make([]string, len(r.names))
+        for i := 0; i &lt; len(r.names); i++ </span><span class="cov0" title="0">{
+                r.types[i] = DefaultDBType
+        }</span>
+        <span class="cov0" title="0">return r.types, nil</span>
+}
+
+func (r *YAMLReader) readAhead(top interface{}) error <span class="cov0" title="0">{
+        switch m := top.(type) </span>{
+        case []interface{}:<span class="cov0" title="0">
+                for _, v := range m </span><span class="cov0" title="0">{
+                        pre, names, err := r.topLevel(v)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
+                        <span class="cov0" title="0">r.appendNames(names)
+                        r.preRead = append(r.preRead, pre)</span>
+                }
+        case map[string]interface{}:<span class="cov0" title="0">
+                pre, names, err := r.topLevel(m)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov0" title="0">r.appendNames(names)
+                r.preRead = append(r.preRead, pre)</span>
+        default:<span class="cov0" title="0">
+                return ErrInvalidYAML</span>
+        }
+        <span class="cov0" title="0">return nil</span>
+}
+
+// appendNames adds multiple names for the argument to be unique.
+func (r *YAMLReader) appendNames(names []string) <span class="cov0" title="0">{
+        for _, name := range names </span><span class="cov0" title="0">{
+                if !r.already[name] </span><span class="cov0" title="0">{
+                        r.already[name] = true
+                        r.names = append(r.names, name)
+                }</span>
+        }
+}
+
+func (r *YAMLReader) topLevel(top interface{}) (map[string]interface{}, []string, error) <span class="cov0" title="0">{
+        switch obj := top.(type) </span>{
+        case map[string]interface{}:<span class="cov0" title="0">
+                return r.objectRow(obj)</span>
+        default:<span class="cov0" title="0">
+                return r.etcRow(obj)</span>
+        }
+}
+
+// PreReadRow is returns only columns that store preRead rows.
+// One YAML (not YAMLl) returns all rows with preRead.
+func (r *YAMLReader) PreReadRow() [][]interface{} <span class="cov0" title="0">{
+        rows := make([][]interface{}, len(r.preRead))
+        for n, v := range r.preRead </span><span class="cov0" title="0">{
+                rows[n] = make([]interface{}, len(r.names))
+                for i := range r.names </span><span class="cov0" title="0">{
+                        rows[n][i] = v[r.names[i]]
+                }</span>
+
+        }
+        <span class="cov0" title="0">return rows</span>
+}
+
+// ReadRow is read the rest of the row.
+// Only YAMLl requires ReadRow in YAML.
+func (r *YAMLReader) ReadRow(row []interface{}) ([]interface{}, error) <span class="cov0" title="0">{
+        if r.limitRead </span><span class="cov0" title="0">{
+                return nil, io.EOF
+        }</span>
+
+        <span class="cov0" title="0">var data interface{}
+        if err := r.reader.Decode(&amp;data); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">v := r.rowParse(row, data)
+        return v, nil</span>
+}
+
+func (r *YAMLReader) rowParse(row []interface{}, YAMLRow interface{}) []interface{} <span class="cov0" title="0">{
+        switch m := YAMLRow.(type) </span>{
+        case map[string]interface{}:<span class="cov0" title="0">
+                for i := range r.names </span><span class="cov0" title="0">{
+                        row[i] = r.YAMLString(m[r.names[i]])
+                }</span>
+        default:<span class="cov0" title="0">
+                for i := range r.names </span><span class="cov0" title="0">{
+                        row[i] = nil
+                }</span>
+                <span class="cov0" title="0">row[0] = r.YAMLString(YAMLRow)</span>
+        }
+        <span class="cov0" title="0">return row</span>
+}
+
+func (r *YAMLReader) objectRow(obj map[string]interface{}) (map[string]interface{}, []string, error) <span class="cov0" title="0">{
+        names := make([]string, 0, len(obj))
+        row := make(map[string]interface{})
+        for k, v := range obj </span><span class="cov0" title="0">{
+                names = append(names, k)
+                if v == nil </span><span class="cov0" title="0">{
+                        row[k] = nil
+                }</span> else<span class="cov0" title="0"> {
+                        row[k] = r.YAMLString(v)
+                }</span>
+        }
+        <span class="cov0" title="0">return row, names, nil</span>
+}
+
+func (r *YAMLReader) etcRow(val interface{}) (map[string]interface{}, []string, error) <span class="cov0" title="0">{
+        var names []string
+        k := "c1"
+        names = append(names, k)
+        row := make(map[string]interface{})
+        row[k] = r.YAMLString(val)
+        return row, names, nil
+}</span>
+
+func (r *YAMLReader) YAMLString(val interface{}) interface{} <span class="cov0" title="0">{
+        var str string
+        switch val.(type) </span>{
+        case nil:<span class="cov0" title="0">
+                return nil</span>
+        case map[string]interface{}, []interface{}:<span class="cov0" title="0">
+                b, err := yaml.Marshal(val)
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Printf("ERROR: YAMLString:%s", err)
+                }</span>
+                <span class="cov0" title="0">str = ValString(b)</span>
+        default:<span class="cov0" title="0">
+                str = ValString(val)</span>
+        }
+        <span class="cov0" title="0">if r.needNULL </span><span class="cov0" title="0">{
+                return replaceNULL(r.inNULL, str)
+        }</span>
+        <span class="cov0" title="0">return str</span>
+}
+</pre>
+		
+		<pre class="file" id="file16" style="display: none">package trdsql
+
+import (
         "bufio"
         "strings"
         "unicode"
@@ -3374,7 +3579,7 @@ func (w *CSVWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file16" style="display: none">package trdsql
+		<pre class="file" id="file17" style="display: none">package trdsql
 
 import (
         "encoding/hex"
@@ -3464,7 +3669,7 @@ func (w *JSONWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file17" style="display: none">package trdsql
+		<pre class="file" id="file18" style="display: none">package trdsql
 
 import (
         "encoding/json"
@@ -3508,7 +3713,7 @@ func (w *JSONLWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file18" style="display: none">package trdsql
+		<pre class="file" id="file19" style="display: none">package trdsql
 
 import (
         "bufio"
@@ -3573,7 +3778,7 @@ func (w *LTSVWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file19" style="display: none">package trdsql
+		<pre class="file" id="file20" style="display: none">package trdsql
 
 import (
         "bufio"
@@ -3656,7 +3861,7 @@ func (w *RAWWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file20" style="display: none">package trdsql
+		<pre class="file" id="file21" style="display: none">package trdsql
 
 // SliceWriter is a structure to receive the result in slice.
 type SliceWriter struct {
@@ -3688,7 +3893,7 @@ func (w *SliceWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file21" style="display: none">package trdsql
+		<pre class="file" id="file22" style="display: none">package trdsql
 
 import (
         "github.com/olekukonko/tablewriter"
@@ -3747,7 +3952,7 @@ func (w *TWWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file22" style="display: none">package trdsql
+		<pre class="file" id="file23" style="display: none">package trdsql
 
 import (
         "strings"
@@ -3837,7 +4042,7 @@ func convertType(dbType string) string <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file23" style="display: none">package trdsql
+		<pre class="file" id="file24" style="display: none">package trdsql
 
 import (
         "bufio"
@@ -3921,10 +4126,10 @@ func (w *VFWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file24" style="display: none">package trdsql
+		<pre class="file" id="file25" style="display: none">package trdsql
 
 import (
-        yaml "github.com/goccy/go-yaml"
+        "github.com/goccy/go-yaml"
 )
 
 // YAMLWriter provides methods of the Writer interface.
@@ -3963,7 +4168,7 @@ func (w *YAMLWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file25" style="display: none">package trdsql
+		<pre class="file" id="file26" style="display: none">package trdsql
 
 import (
         "io"
@@ -4135,6 +4340,8 @@ func NewReader(reader io.Reader, readOpts *ReadOpts) (Reader, error) <span class
                 return NewLTSVReader(reader, readOpts)</span>
         case JSON:<span class="cov8" title="1">
                 return NewJSONReader(reader, readOpts)</span>
+        case YAML:<span class="cov0" title="0">
+                return NewYAMLReader(reader, readOpts)</span>
         case TBLN:<span class="cov8" title="1">
                 return NewTBLNReader(reader, readOpts)</span>
         case WIDTH:<span class="cov0" title="0">
@@ -4157,7 +4364,7 @@ func skipRead(r Reader, skipNum int) <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file26" style="display: none">package trdsql
+		<pre class="file" id="file27" style="display: none">package trdsql
 
 import (
         "encoding/hex"
@@ -4209,7 +4416,7 @@ func replaceNULL(nullString string, v interface{}) interface{} <span class="cov8
 }
 </pre>
 		
-		<pre class="file" id="file27" style="display: none">// Package trdsql implements execute SQL queries on tabular data.
+		<pre class="file" id="file28" style="display: none">// Package trdsql implements execute SQL queries on tabular data.
 //
 // trdsql imports tabular data into a database,
 // executes SQL queries, and executes exports.
@@ -4298,7 +4505,7 @@ const (
         // JSON Lines format(http://jsonlines.org/).
         JSONL
 
-        // export
+        // import/export
         // YAML format.
         YAML
 
@@ -4391,7 +4598,7 @@ func (trd *TRDSQL) ExecContext(ctx context.Context, sql string) error <span clas
 }
 </pre>
 		
-		<pre class="file" id="file28" style="display: none">package trdsql
+		<pre class="file" id="file29" style="display: none">package trdsql
 
 import (
         "io"
