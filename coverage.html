@@ -103,7 +103,7 @@
 				
 				<option value="file23">github.com/noborus/trdsql/output_vertical.go (90.3%)</option>
 				
-				<option value="file24">github.com/noborus/trdsql/output_yaml.go (0.0%)</option>
+				<option value="file24">github.com/noborus/trdsql/output_yaml.go (100.0%)</option>
 				
 				<option value="file25">github.com/noborus/trdsql/reader.go (77.3%)</option>
 				
@@ -111,7 +111,7 @@
 				
 				<option value="file27">github.com/noborus/trdsql/trdsql.go (76.3%)</option>
 				
-				<option value="file28">github.com/noborus/trdsql/writer.go (94.6%)</option>
+				<option value="file28">github.com/noborus/trdsql/writer.go (97.3%)</option>
 				
 				</select>
 			</div>
@@ -3934,31 +3934,31 @@ type YAMLWriter struct {
 }
 
 // NewYAMLWriter returns YAMLWriter.
-func NewYAMLWriter(writeOpts *WriteOpts) *YAMLWriter <span class="cov0" title="0">{
+func NewYAMLWriter(writeOpts *WriteOpts) *YAMLWriter <span class="cov8" title="1">{
         w := &amp;YAMLWriter{}
         w.writer = yaml.NewEncoder(writeOpts.OutStream)
         return w
 }</span>
 
 // PreWrite is area preparation.
-func (w *YAMLWriter) PreWrite(columns []string, types []string) error <span class="cov0" title="0">{
+func (w *YAMLWriter) PreWrite(columns []string, types []string) error <span class="cov8" title="1">{
         w.results = make([]yaml.MapSlice, 0)
         return nil
 }</span>
 
 // WriteRow is Addition to array.
-func (w *YAMLWriter) WriteRow(values []interface{}, columns []string) error <span class="cov0" title="0">{
+func (w *YAMLWriter) WriteRow(values []interface{}, columns []string) error <span class="cov8" title="1">{
         m := make(yaml.MapSlice, len(values))
-        for i, col := range values </span><span class="cov0" title="0">{
+        for i, col := range values </span><span class="cov8" title="1">{
                 m[i].Key = columns[i]
                 m[i].Value = col
         }</span>
-        <span class="cov0" title="0">w.results = append(w.results, m)
+        <span class="cov8" title="1">w.results = append(w.results, m)
         return nil</span>
 }
 
 // PostWrite is Actual output.
-func (w *YAMLWriter) PostWrite() error <span class="cov0" title="0">{
+func (w *YAMLWriter) PostWrite() error <span class="cov8" title="1">{
         return w.writer.Encode(w.results)
 }</span>
 </pre>
@@ -4547,7 +4547,7 @@ func NewWriter(options ...WriteOpt) Writer <span class="cov8" title="1">{
                 return NewLTSVWriter(writeOpts)</span>
         case JSON:<span class="cov8" title="1">
                 return NewJSONWriter(writeOpts)</span>
-        case YAML:<span class="cov0" title="0">
+        case YAML:<span class="cov8" title="1">
                 return NewYAMLWriter(writeOpts)</span>
         case RAW:<span class="cov8" title="1">
                 return NewRAWWriter(writeOpts)</span>
