@@ -87,7 +87,7 @@
 				
 				<option value="file15">github.com/noborus/trdsql/input_tbln.go (90.5%)</option>
 				
-				<option value="file16">github.com/noborus/trdsql/input_yaml.go (77.4%)</option>
+				<option value="file16">github.com/noborus/trdsql/input_yaml.go (66.4%)</option>
 				
 				<option value="file17">github.com/noborus/trdsql/output_csv.go (80.8%)</option>
 				
@@ -3271,7 +3271,6 @@ type YAMLReader struct {
 func NewYAMLReader(reader io.Reader, opts *ReadOpts) (*YAMLReader, error) <span class="cov8" title="1">{
         r := &amp;YAMLReader{}
 
-        var yamlOpts []yaml.DecodeOption
         if opts.InJQuery != "" </span><span class="cov8" title="1">{
                 str := trimQuoteAll(opts.InJQuery)
                 query, err := gojq.Parse(str)
@@ -3279,10 +3278,9 @@ func NewYAMLReader(reader io.Reader, opts *ReadOpts) (*YAMLReader, error) <span 
                         return nil, fmt.Errorf("%w gojq:(%s)", err, opts.InJQuery)
                 }</span>
                 <span class="cov8" title="1">r.query = query</span>
-        } else<span class="cov8" title="1"> {
-                yamlOpts = append(yamlOpts, yaml.UseOrderedMap())
-        }</span>
-        <span class="cov8" title="1">r.reader = yaml.NewDecoder(reader, yamlOpts...)
+        }
+
+        <span class="cov8" title="1">r.reader = yaml.NewDecoder(reader)
         r.already = make(map[string]bool)
         var top interface{}
 
@@ -3365,12 +3363,12 @@ func (r *YAMLReader) readAhead(top interface{}) error <span class="cov8" title="
                 }</span>
                 <span class="cov8" title="1">r.appendNames(names)
                 r.preRead = append(r.preRead, pre)</span>
-        case yaml.MapSlice:<span class="cov8" title="1">
+        case yaml.MapSlice:<span class="cov0" title="0">
                 pre, names, err := r.objectMapRow(m)
                 if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
-                <span class="cov8" title="1">r.appendNames(names)
+                <span class="cov0" title="0">r.appendNames(names)
                 r.preRead = append(r.preRead, pre)</span>
         default:<span class="cov0" title="0">
                 return ErrInvalidYAML</span>
@@ -3392,7 +3390,7 @@ func (r *YAMLReader) topLevel(top interface{}) (map[string]interface{}, []string
         switch obj := top.(type) </span>{
         case map[string]interface{}:<span class="cov8" title="1">
                 return r.objectRow(obj)</span>
-        case yaml.MapSlice:<span class="cov8" title="1">
+        case yaml.MapSlice:<span class="cov0" title="0">
                 return r.objectMapRow(obj)</span>
         default:<span class="cov8" title="1">
                 return r.etcRow(obj)</span>
@@ -3457,19 +3455,19 @@ func (r *YAMLReader) objectRow(obj map[string]interface{}) (map[string]interface
         <span class="cov8" title="1">return row, names, nil</span>
 }
 
-func (r *YAMLReader) objectMapRow(obj yaml.MapSlice) (map[string]interface{}, []string, error) <span class="cov8" title="1">{
+func (r *YAMLReader) objectMapRow(obj yaml.MapSlice) (map[string]interface{}, []string, error) <span class="cov0" title="0">{
         names := make([]string, 0, len(obj))
         row := make(map[string]interface{})
-        for _, item := range obj </span><span class="cov8" title="1">{
+        for _, item := range obj </span><span class="cov0" title="0">{
                 key := item.Key.(string)
                 names = append(names, key)
                 if item.Value == nil </span><span class="cov0" title="0">{
                         row[key] = nil
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         row[key] = r.YAMLString(item.Value)
                 }</span>
         }
-        <span class="cov8" title="1">return row, names, nil</span>
+        <span class="cov0" title="0">return row, names, nil</span>
 }
 
 func (r *YAMLReader) etcRow(val interface{}) (map[string]interface{}, []string, error) <span class="cov8" title="1">{
