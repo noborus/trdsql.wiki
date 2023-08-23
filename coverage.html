@@ -4206,7 +4206,7 @@ func (w *VFWriter) WriteRow(values []interface{}, columns []string) error <span 
                 if values[i] == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
                         str = w.outNULL
                 }</span> else<span class="cov8" title="1"> {
-                        str = ValString(values[i])
+                        str = strings.TrimRight(ValString(values[i]), "\n")
                 }</span>
 
                 <span class="cov8" title="1">_, err := fmt.Fprintf(w.writer,
