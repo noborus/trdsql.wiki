@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/noborus/trdsql/analyze.go (80.2%)</option>
 				
-				<option value="file1">github.com/noborus/trdsql/cmd/cmd.go (87.4%)</option>
+				<option value="file1">github.com/noborus/trdsql/cmd/cmd.go (87.3%)</option>
 				
 				<option value="file2">github.com/noborus/trdsql/cmd/config.go (80.0%)</option>
 				
@@ -107,7 +107,7 @@
 				
 				<option value="file25">github.com/noborus/trdsql/output_vertical.go (90.3%)</option>
 				
-				<option value="file26">github.com/noborus/trdsql/output_yaml.go (52.5%)</option>
+				<option value="file26">github.com/noborus/trdsql/output_yaml.go (67.9%)</option>
 				
 				<option value="file27">github.com/noborus/trdsql/reader.go (77.8%)</option>
 				
@@ -115,7 +115,7 @@
 				
 				<option value="file29">github.com/noborus/trdsql/trdsql.go (76.3%)</option>
 				
-				<option value="file30">github.com/noborus/trdsql/writer.go (97.4%)</option>
+				<option value="file30">github.com/noborus/trdsql/writer.go (97.3%)</option>
 				
 				</select>
 			</div>
@@ -433,7 +433,6 @@ func (cli Cli) Run(args []string) int <span class="cov8" title="1">{
                 outUseCRLF      bool
                 outHeader       bool
                 outNoWrap       bool
-                OutJSONToYAML   bool
                 outNull         nilString
         )
 
@@ -479,7 +478,6 @@ func (cli Cli) Run(args []string) int <span class="cov8" title="1">{
         flags.BoolVar(&amp;outUseCRLF, "ocrlf", false, "use CRLF for output. End each output line with '\\r\\n' instead of '\\n'.")
         flags.BoolVar(&amp;outNoWrap, "onowrap", false, "do not wrap long lines(at/md only).")
         flags.BoolVar(&amp;outHeader, "oh", false, "output column name as header.")
-        flags.BoolVar(&amp;OutJSONToYAML, "ojson2yaml", false, "convert JSON to YAML on output.")
         flags.StringVar(&amp;outCompression, "oz", "", "output compression format. [ gz | bz2 | zstd | lz4 | xz ]")
         flags.Var(&amp;outNull, "onull", "value(string) to convert from null on output.")
 
@@ -624,7 +622,6 @@ func (cli Cli) Run(args []string) int <span class="cov8" title="1">{
                 trdsql.OutNoWrap(outNoWrap),
                 trdsql.OutNeedNULL(outNull.valid),
                 trdsql.OutNULL(outNull.str),
-                trdsql.OutJSONToYAML(OutJSONToYAML),
                 trdsql.OutStream(writer),
                 trdsql.ErrStream(cli.ErrStream),
         )
@@ -3498,11 +3495,11 @@ func (r *YAMLReader) YAMLString(val interface{}) interface{} <span class="cov8" 
                 if err != nil </span><span class="cov0" title="0">{
                         log.Printf("ERROR: YAMLString:%s", err)
                 }</span>
-                <span class="cov0" title="0">str = toString(b)</span>
+                <span class="cov0" title="0">str = yamlString(b)</span>
         case []byte:<span class="cov0" title="0">
-                str = toString(t)</span>
+                str = yamlString(t)</span>
         case string:<span class="cov8" title="1">
-                str = toString([]byte(t))</span>
+                str = yamlString([]byte(t))</span>
         default:<span class="cov8" title="1">
                 str = ValString(t)</span>
         }
@@ -3512,7 +3509,7 @@ func (r *YAMLReader) YAMLString(val interface{}) interface{} <span class="cov8" 
         <span class="cov8" title="1">return str</span>
 }
 
-func toString(buf []byte) string <span class="cov8" title="1">{
+func yamlString(buf []byte) string <span class="cov8" title="1">{
         if !bytes.Contains(buf, []byte("\n")) </span><span class="cov8" title="1">{
                 return ValString(buf)
         }</span>
@@ -4234,7 +4231,6 @@ func (w *VFWriter) PostWrite() error <span class="cov8" title="1">{
 
 import (
         "encoding/hex"
-        "strings"
         "unicode/utf8"
 
         "github.com/goccy/go-yaml"
@@ -4242,11 +4238,10 @@ import (
 
 // YAMLWriter provides methods of the Writer interface.
 type YAMLWriter struct {
-        writer     *yaml.Encoder
-        outNULL    string
-        results    []yaml.MapSlice
-        needNULL   bool
-        jsonToYAML bool
+        writer   *yaml.Encoder
+        outNULL  string
+        results  []yaml.MapSlice
+        needNULL bool
 }
 
 // NewYAMLWriter returns YAMLWriter.
@@ -4255,7 +4250,6 @@ func NewYAMLWriter(writeOpts *WriteOpts) *YAMLWriter <span class="cov8" title="1
         w.writer = yaml.NewEncoder(writeOpts.OutStream)
         w.needNULL = writeOpts.OutNeedNULL
         w.outNULL = writeOpts.OutNULL
-        w.jsonToYAML = writeOpts.OutJSONToYAML
         return w
 }</span>
 
@@ -4270,29 +4264,18 @@ func (w *YAMLWriter) WriteRow(values []interface{}, columns []string) error <spa
         m := make(yaml.MapSlice, len(values))
         for i, col := range values </span><span class="cov8" title="1">{
                 m[i].Key = columns[i]
-                m[i].Value = compatibleYAML(col, w.jsonToYAML, w.needNULL, w.outNULL)
+                m[i].Value = compatibleYAML(col, w.needNULL, w.outNULL)
         }</span>
         <span class="cov8" title="1">w.results = append(w.results, m)
         return nil</span>
 }
 
-func tryJSONToYAML(v []byte) []byte <span class="cov0" title="0">{
-        y, err := yaml.JSONToYAML(v)
-        if err != nil </span><span class="cov0" title="0">{
-                return v
-        }</span>
-        <span class="cov0" title="0">return y</span>
-}
-
 // CompatibleYAML converts the value to a YAML-compatible value.
-func compatibleYAML(v interface{}, jsonToYAML bool, needNULL bool, outNULL string) interface{} <span class="cov8" title="1">{
+func compatibleYAML(v interface{}, needNULL bool, outNULL string) interface{} <span class="cov8" title="1">{
         var yl interface{}
         switch t := v.(type) </span>{
         case []byte:<span class="cov0" title="0">
-                if jsonToYAML </span><span class="cov0" title="0">{
-                        t = tryJSONToYAML(t)
-                }</span>
-                <span class="cov0" title="0">if err := yaml.Unmarshal(t, &amp;yl); err == nil </span><span class="cov0" title="0">{
+                if err := yaml.Unmarshal(t, &amp;yl); err == nil </span><span class="cov0" title="0">{
                         return yl
                 }</span>
                 <span class="cov0" title="0">if ok := utf8.Valid(t); ok </span><span class="cov0" title="0">{
@@ -4300,16 +4283,8 @@ func compatibleYAML(v interface{}, jsonToYAML bool, needNULL bool, outNULL strin
                 }</span>
                 <span class="cov0" title="0">return `\x` + hex.EncodeToString(t)</span>
         case string:<span class="cov8" title="1">
-                var y []byte
-                if jsonToYAML </span><span class="cov0" title="0">{
-                        y = tryJSONToYAML([]byte(t))
-                }</span> else<span class="cov8" title="1"> {
-                        if !strings.Contains(t, "\n") </span><span class="cov8" title="1">{
-                                return t
-                        }</span>
-                        <span class="cov0" title="0">y = []byte(t)</span>
-                }
-                <span class="cov0" title="0">if err := yaml.Unmarshal(y, &amp;yl); err == nil </span><span class="cov0" title="0">{
+                y := []byte(t)
+                if err := yaml.Unmarshal(y, &amp;yl); err == nil </span><span class="cov8" title="1">{
                         return yl
                 }</span>
                 <span class="cov0" title="0">return v</span>
@@ -4868,13 +4843,6 @@ func OutNeedNULL(n bool) WriteOpt <span class="cov8" title="1">{
 func OutNULL(s string) WriteOpt <span class="cov8" title="1">{
         return func(args *WriteOpts) </span><span class="cov8" title="1">{
                 args.OutNULL = s
-        }</span>
-}
-
-// JSONToYAML sets a flag to convert JSON to YAML
-func OutJSONToYAML(n bool) WriteOpt <span class="cov8" title="1">{
-        return func(args *WriteOpts) </span><span class="cov8" title="1">{
-                args.OutJSONToYAML = n
         }</span>
 }
 
