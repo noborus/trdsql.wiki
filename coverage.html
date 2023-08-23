@@ -87,7 +87,7 @@
 				
 				<option value="file15">github.com/noborus/trdsql/input_tbln.go (90.5%)</option>
 				
-				<option value="file16">github.com/noborus/trdsql/input_yaml.go (62.7%)</option>
+				<option value="file16">github.com/noborus/trdsql/input_yaml.go (63.0%)</option>
 				
 				<option value="file17">github.com/noborus/trdsql/output_csv.go (80.8%)</option>
 				
@@ -3250,6 +3250,7 @@ import (
         "fmt"
         "io"
         "log"
+        "strings"
 
         "github.com/goccy/go-yaml"
         "github.com/itchyny/gojq"
@@ -3503,7 +3504,8 @@ func (r *YAMLReader) YAMLString(val interface{}) interface{} <span class="cov8" 
         default:<span class="cov8" title="1">
                 str = ValString(t)</span>
         }
-        <span class="cov8" title="1">if r.needNULL </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">str = strings.TrimRight(str, "\n")
+        if r.needNULL </span><span class="cov0" title="0">{
                 return replaceNULL(r.inNULL, str)
         }</span>
         <span class="cov8" title="1">return str</span>
@@ -4206,7 +4208,7 @@ func (w *VFWriter) WriteRow(values []interface{}, columns []string) error <span 
                 if values[i] == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
                         str = w.outNULL
                 }</span> else<span class="cov8" title="1"> {
-                        str = strings.TrimRight(ValString(values[i]), "\n")
+                        str = ValString(values[i])
                 }</span>
 
                 <span class="cov8" title="1">_, err := fmt.Fprintf(w.writer,
