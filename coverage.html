@@ -87,7 +87,7 @@
 				
 				<option value="file15">github.com/noborus/trdsql/input_tbln.go (90.5%)</option>
 				
-				<option value="file16">github.com/noborus/trdsql/input_yaml.go (64.1%)</option>
+				<option value="file16">github.com/noborus/trdsql/input_yaml.go (63.6%)</option>
 				
 				<option value="file17">github.com/noborus/trdsql/output_csv.go (80.8%)</option>
 				
@@ -3282,9 +3282,11 @@ func NewYAMLReader(reader io.Reader, opts *ReadOpts) (*YAMLReader, error) <span 
         r.reader = yaml.NewDecoder(reader)
         r.already = make(map[string]bool)
 
-        r.yamlParse(opts)
+        if err := r.yamlParse(opts); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
 
-        return r, nil</span>
+        <span class="cov8" title="1">return r, nil</span>
 }
 
 // jqParse parses a string and returns a *gojq.Query.
