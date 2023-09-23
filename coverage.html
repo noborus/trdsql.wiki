@@ -87,7 +87,7 @@
 				
 				<option value="file15">github.com/noborus/trdsql/input_tbln.go (90.5%)</option>
 				
-				<option value="file16">github.com/noborus/trdsql/input_yaml.go (63.6%)</option>
+				<option value="file16">github.com/noborus/trdsql/input_yaml.go (64.2%)</option>
 				
 				<option value="file17">github.com/noborus/trdsql/output_csv.go (80.8%)</option>
 				
@@ -3302,6 +3302,17 @@ func jqParse(q string) (*gojq.Query, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">return query, nil</span>
 }
 
+func (r *YAMLReader) wrapDecode(v interface{}) (err error) <span class="cov8" title="1">{
+        defer func() </span><span class="cov8" title="1">{
+                if rec := recover(); rec != nil </span><span class="cov0" title="0">{
+                        err = fmt.Errorf("%s", rec)
+                }</span>
+        }()
+
+        <span class="cov8" title="1">err = r.reader.Decode(v)
+        return</span>
+}
+
 // yamlParse parses YAML and stores it in preRead.
 func (r *YAMLReader) yamlParse(opts *ReadOpts) error <span class="cov8" title="1">{
         r.limitRead = opts.InLimitRead
@@ -3310,9 +3321,9 @@ func (r *YAMLReader) yamlParse(opts *ReadOpts) error <span class="cov8" title="1
 
         var top interface{}
         for i := 0; i &lt; opts.InPreRead; i++ </span><span class="cov8" title="1">{
-                if err := r.reader.Decode(&amp;top); err != nil </span><span class="cov8" title="1">{
+                if err := r.wrapDecode(&amp;top); err != nil </span><span class="cov8" title="1">{
                         if !errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
-                                return err
+                                return fmt.Errorf("%w: %s", ErrInvalidYAML, err)
                         }</span>
                         <span class="cov8" title="1">debug.Printf(err.Error())
                         return nil</span>
@@ -3453,8 +3464,8 @@ func (r *YAMLReader) ReadRow(row []interface{}) ([]interface{}, error) <span cla
         return v, nil</span>
 }
 
-func (r *YAMLReader) rowParse(row []interface{}, YAMLRow interface{}) []interface{} <span class="cov0" title="0">{
-        switch m := YAMLRow.(type) </span>{
+func (r *YAMLReader) rowParse(row []interface{}, yamlRow interface{}) []interface{} <span class="cov0" title="0">{
+        switch m := yamlRow.(type) </span>{
         case map[string]interface{}:<span class="cov0" title="0">
                 for i := range r.names </span><span class="cov0" title="0">{
                         row[i] = r.toString(m[r.names[i]])
@@ -3463,7 +3474,7 @@ func (r *YAMLReader) rowParse(row []interface{}, YAMLRow interface{}) []interfac
                 for i := range r.names </span><span class="cov0" title="0">{
                         row[i] = nil
                 }</span>
-                <span class="cov0" title="0">row[0] = r.toString(YAMLRow)</span>
+                <span class="cov0" title="0">row[0] = r.toString(yamlRow)</span>
         }
         <span class="cov0" title="0">return row</span>
 }
