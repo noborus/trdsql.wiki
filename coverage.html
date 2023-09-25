@@ -101,7 +101,7 @@
 				
 				<option value="file22">github.com/noborus/trdsql/output_slice.go (100.0%)</option>
 				
-				<option value="file23">github.com/noborus/trdsql/output_tablewriter.go (95.7%)</option>
+				<option value="file23">github.com/noborus/trdsql/output_tablewriter.go (96.2%)</option>
 				
 				<option value="file24">github.com/noborus/trdsql/output_tbln.go (88.2%)</option>
 				
@@ -4044,6 +4044,8 @@ func (w *SliceWriter) PostWrite() error <span class="cov8" title="1">{
 		<pre class="file" id="file23" style="display: none">package trdsql
 
 import (
+        "strings"
+
         "github.com/olekukonko/tablewriter"
 )
 
@@ -4053,6 +4055,7 @@ type TWWriter struct {
         outNULL  string
         results  []string
         needNULL bool
+        markdown bool
 }
 
 // NewTWWriter returns TWWriter.
@@ -4067,6 +4070,7 @@ func NewTWWriter(writeOpts *WriteOpts, markdown bool) *TWWriter <span class="cov
         }</span>
         <span class="cov8" title="1">w.needNULL = writeOpts.OutNeedNULL
         w.outNULL = writeOpts.OutNULL
+        w.markdown = markdown
         return w</span>
 }
 
@@ -4086,7 +4090,10 @@ func (w *TWWriter) WriteRow(values []interface{}, columns []string) error <span 
                         str = w.outNULL
                 }</span> else<span class="cov8" title="1"> {
                         str = ValString(col)
-                }</span>
+                        if w.markdown </span><span class="cov8" title="1">{
+                                str = strings.ReplaceAll(str, `|`, `\|`)
+                        }</span>
+                }
                 <span class="cov8" title="1">w.results[i] = str</span>
         }
         <span class="cov8" title="1">w.writer.Append(w.results)
