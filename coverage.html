@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/noborus/trdsql/analyze.go (80.2%)</option>
 				
-				<option value="file1">github.com/noborus/trdsql/cmd/cmd.go (87.3%)</option>
+				<option value="file1">github.com/noborus/trdsql/cmd/cmd.go (87.5%)</option>
 				
 				<option value="file2">github.com/noborus/trdsql/cmd/config.go (80.0%)</option>
 				
@@ -367,6 +367,8 @@ import (
         "github.com/ulikunitz/xz"
 )
 
+const TableQuery = "SELECT * FROM"
+
 // Cli wraps stdout and error output specification.
 type Cli struct {
         // OutStream is the output destination.
@@ -415,6 +417,7 @@ func (cli Cli) Run(args []string) int <span class="cov8" title="1">{
                 queryFile string
                 analyze   string
                 onlySQL   string
+                tableName string
 
                 inFlag      inputFlag
                 inDelimiter string
@@ -453,6 +456,7 @@ func (cli Cli) Run(args []string) int <span class="cov8" title="1">{
         flags.StringVar(&amp;queryFile, "q", "", "read query from the specified file.")
         flags.StringVar(&amp;analyze, "a", "", "analyze the file and suggest SQL.")
         flags.StringVar(&amp;onlySQL, "A", "", "analyze the file but only suggest SQL.")
+        flags.StringVar(&amp;tableName, "t", "", "read table name from the specified file.")
         flags.BoolVar(&amp;usage, "help", false, "display usage information.")
         flags.BoolVar(&amp;version, "version", false, "display version information.")
         flags.BoolVar(&amp;Debug, "debug", false, "debug print.")
@@ -550,7 +554,7 @@ func (cli Cli) Run(args []string) int <span class="cov8" title="1">{
                 <span class="cov8" title="1">return 0</span>
         }
 
-        <span class="cov8" title="1">query, err := getQuery(flags.Args(), queryFile)
+        <span class="cov8" title="1">query, err := getQuery(flags.Args(), tableName, queryFile)
         if err != nil </span><span class="cov0" title="0">{
                 log.Printf("ERROR: %s", err)
                 return 1
@@ -770,12 +774,16 @@ func trimQuery(query string) string <span class="cov8" title="1">{
         return strings.TrimRight(strings.TrimSpace(query), ";")
 }</span>
 
-func getQuery(args []string, fileName string) (string, error) <span class="cov8" title="1">{
-        if fileName == "" </span><span class="cov8" title="1">{
+func getQuery(args []string, tableName string, queryFile string) (string, error) <span class="cov8" title="1">{
+        if tableName != "" </span><span class="cov8" title="1">{
+                return trimQuery(strings.Join([]string{TableQuery, tableName}, " ")), nil
+        }</span>
+
+        <span class="cov8" title="1">if queryFile == "" </span><span class="cov8" title="1">{
                 return trimQuery(strings.Join(args, " ")), nil
         }</span>
 
-        <span class="cov8" title="1">sqlByte, err := os.ReadFile(fileName)
+        <span class="cov8" title="1">sqlByte, err := os.ReadFile(queryFile)
         if err != nil </span><span class="cov8" title="1">{
                 return "", err
         }</span>
