@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/noborus/trdsql/analyze.go (80.2%)</option>
 				
-				<option value="file1">github.com/noborus/trdsql/cmd/cmd.go (87.5%)</option>
+				<option value="file1">github.com/noborus/trdsql/cmd/cmd.go (87.6%)</option>
 				
 				<option value="file2">github.com/noborus/trdsql/cmd/config.go (80.0%)</option>
 				
@@ -776,7 +776,11 @@ func trimQuery(query string) string <span class="cov8" title="1">{
 
 func getQuery(args []string, tableName string, queryFile string) (string, error) <span class="cov8" title="1">{
         if tableName != "" </span><span class="cov8" title="1">{
-                return trimQuery(strings.Join([]string{TableQuery, tableName}, " ")), nil
+                var query strings.Builder
+                query.WriteString(TableQuery)
+                query.WriteString(" ")
+                query.WriteString(tableName)
+                return trimQuery(query.String()), nil
         }</span>
 
         <span class="cov8" title="1">if queryFile == "" </span><span class="cov8" title="1">{
