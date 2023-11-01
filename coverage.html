@@ -77,7 +77,7 @@
 				
 				<option value="file10">github.com/noborus/trdsql/importer_slice.go (83.3%)</option>
 				
-				<option value="file11">github.com/noborus/trdsql/input_csv.go (93.9%)</option>
+				<option value="file11">github.com/noborus/trdsql/input_csv.go (89.5%)</option>
 				
 				<option value="file12">github.com/noborus/trdsql/input_gw.go (59.6%)</option>
 				
@@ -111,7 +111,7 @@
 				
 				<option value="file27">github.com/noborus/trdsql/output_yaml.go (67.9%)</option>
 				
-				<option value="file28">github.com/noborus/trdsql/reader.go (77.8%)</option>
+				<option value="file28">github.com/noborus/trdsql/reader.go (74.0%)</option>
 				
 				<option value="file29">github.com/noborus/trdsql/strings.go (88.9%)</option>
 				
@@ -1935,24 +1935,9 @@ func guessFormat(fileName string) Format <span class="cov8" title="1">{
                         return CSV
                 }</span>
                 <span class="cov8" title="1">ext := strings.ToUpper(strings.TrimLeft(dotExt, "."))
-                switch ext </span>{
-                case "CSV":<span class="cov8" title="1">
-                        return CSV</span>
-                case "TSV":<span class="cov8" title="1">
-                        return TSV</span>
-                case "PSV":<span class="cov8" title="1">
-                        return PSV</span>
-                case "LTSV":<span class="cov8" title="1">
-                        return LTSV</span>
-                case "JSON", "JSONL":<span class="cov8" title="1">
-                        return JSON</span>
-                case "YAML", "YML":<span class="cov8" title="1">
-                        return YAML</span>
-                case "TBLN":<span class="cov8" title="1">
-                        return TBLN</span>
-                case "WIDTH":<span class="cov0" title="0">
-                        return WIDTH</span>
-                }
+                if format, ok := extToFormat[ext]; ok </span><span class="cov8" title="1">{
+                        return format
+                }</span>
                 <span class="cov8" title="1">fileName = fileName[:len(fileName)-len(dotExt)]</span>
         }
 }
@@ -2290,6 +2275,16 @@ func NewCSVReader(reader io.Reader, opts *ReadOpts) (*CSVReader, error) <span cl
         <span class="cov8" title="1">r.setColumnType()
         return r, nil</span>
 }
+
+func NewTSVReader(reader io.Reader, opts *ReadOpts) (*CSVReader, error) <span class="cov0" title="0">{
+        opts.InDelimiter = "\t"
+        return NewCSVReader(reader, opts)
+}</span>
+
+func NewPSVReader(reader io.Reader, opts *ReadOpts) (*CSVReader, error) <span class="cov0" title="0">{
+        opts.InDelimiter = "|"
+        return NewCSVReader(reader, opts)
+}</span>
 
 func (r *CSVReader) setColumnType() <span class="cov8" title="1">{
         if r.names == nil </span><span class="cov8" title="1">{
@@ -4394,7 +4389,64 @@ func (w *YAMLWriter) PostWrite() error <span class="cov8" title="1">{
 import (
         "io"
         "log"
+        "sync"
 )
+
+// extToFormat is a map of file extensions to formats.
+var extToFormat map[string]Format = map[string]Format{
+        "CSV":   CSV,
+        "LTSV":  LTSV,
+        "JSON":  JSON,
+        "JSONL": JSON,
+        "YAML":  YAML,
+        "YML":   YAML,
+        "TBLN":  TBLN,
+        "TSV":   TSV,
+        "PSV":   PSV,
+        "WIDTH": WIDTH,
+}
+
+// ReaderFunc is a function that creates a new Reader.
+type ReaderFunc func(io.Reader, *ReadOpts) (Reader, error)
+
+// readerFuncs maps formats to their corresponding ReaderFunc.
+var readerFuncs = map[Format]ReaderFunc{
+        CSV: func(reader io.Reader, opts *ReadOpts) (Reader, error) <span class="cov8" title="1">{
+                return NewCSVReader(reader, opts)
+        }</span>,
+        LTSV: func(reader io.Reader, opts *ReadOpts) (Reader, error) <span class="cov8" title="1">{
+                return NewLTSVReader(reader, opts)
+        }</span>,
+        JSON: func(reader io.Reader, opts *ReadOpts) (Reader, error) <span class="cov8" title="1">{
+                return NewJSONReader(reader, opts)
+        }</span>,
+        YAML: func(reader io.Reader, opts *ReadOpts) (Reader, error) <span class="cov8" title="1">{
+                return NewYAMLReader(reader, opts)
+        }</span>,
+        TBLN: func(reader io.Reader, opts *ReadOpts) (Reader, error) <span class="cov8" title="1">{
+                return NewTBLNReader(reader, opts)
+        }</span>,
+        TSV: func(reader io.Reader, opts *ReadOpts) (Reader, error) <span class="cov0" title="0">{
+                return NewCSVReader(reader, opts)
+        }</span>,
+        PSV: func(reader io.Reader, opts *ReadOpts) (Reader, error) <span class="cov0" title="0">{
+                return NewCSVReader(reader, opts)
+        }</span>,
+        WIDTH: func(reader io.Reader, opts *ReadOpts) (Reader, error) <span class="cov0" title="0">{
+                return NewGWReader(reader, opts)
+        }</span>,
+}
+
+var extFormat Format = 100
+var registerMux = &amp;sync.Mutex{}
+
+func RegisterReaderFunc(ext string, readerFunc ReaderFunc) <span class="cov0" title="0">{
+        registerMux.Lock()
+        defer registerMux.Unlock()
+        extToFormat[ext] = extFormat
+        readerFuncs[extFormat] = readerFunc
+        extFormat++
+}</span>
 
 // Reader is wrap the reader.
 // Reader reads from tabular files.
@@ -4403,7 +4455,7 @@ type Reader interface {
         Names() ([]string, error)
         // Types returns column types.
         Types() ([]string, error)
-        // PreReadRow is returns only columns that store preread rows.
+        // PreReadRow is returns only columns that store preRead rows.
         PreReadRow() [][]interface{}
         // ReadRow is read the rest of the row.
         ReadRow(row []interface{}) ([]interface{}, error)
@@ -4548,28 +4600,12 @@ func NewReader(reader io.Reader, readOpts *ReadOpts) (Reader, error) <span class
         if reader == nil </span><span class="cov0" title="0">{
                 return nil, ErrNoReader
         }</span>
-        <span class="cov8" title="1">switch readOpts.realFormat </span>{
-        case CSV:<span class="cov8" title="1">
-                return NewCSVReader(reader, readOpts)</span>
-        case TSV:<span class="cov0" title="0">
-                readOpts.InDelimiter = "\t"
-                return NewCSVReader(reader, readOpts)</span>
-        case PSV:<span class="cov0" title="0">
-                readOpts.InDelimiter = "|"
-                return NewCSVReader(reader, readOpts)</span>
-        case LTSV:<span class="cov8" title="1">
-                return NewLTSVReader(reader, readOpts)</span>
-        case JSON:<span class="cov8" title="1">
-                return NewJSONReader(reader, readOpts)</span>
-        case YAML:<span class="cov8" title="1">
-                return NewYAMLReader(reader, readOpts)</span>
-        case TBLN:<span class="cov8" title="1">
-                return NewTBLNReader(reader, readOpts)</span>
-        case WIDTH:<span class="cov0" title="0">
-                return NewGWReader(reader, readOpts)</span>
-        default:<span class="cov8" title="1">
-                return nil, ErrUnknownFormat</span>
-        }
+        <span class="cov8" title="1">readerFunc, ok := readerFuncs[readOpts.realFormat]
+        if !ok </span><span class="cov8" title="1">{
+                return nil, ErrUnknownFormat
+        }</span>
+
+        <span class="cov8" title="1">return readerFunc(reader, readOpts)</span>
 }
 
 func skipRead(r Reader, skipNum int) <span class="cov8" title="1">{
@@ -4731,11 +4767,11 @@ const (
         YAML
 
         // import
-        // Tab-Separated Values format.
+        // Tab-Separated Values format. Format using go standard CSV library.
         TSV
 
         // import
-        // Pipe-Separated Values format.
+        // Pipe-Separated Values format. Format using go standard CSV library.
         PSV
 )
 
