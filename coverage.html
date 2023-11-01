@@ -63,7 +63,7 @@
 				
 				<option value="file3">github.com/noborus/trdsql/cmd/trdsql/main.go (0.0%)</option>
 				
-				<option value="file4">github.com/noborus/trdsql/database.go (74.2%)</option>
+				<option value="file4">github.com/noborus/trdsql/database.go (73.9%)</option>
 				
 				<option value="file5">github.com/noborus/trdsql/database_connect_cgo.go (92.9%)</option>
 				
@@ -1277,8 +1277,12 @@ func (db *DB) insertImport(ctx context.Context, table *importTable, reader Reade
         var stmt *sql.Stmt
         defer db.stmtClose(stmt)
 
-        table.maxCap = (db.maxBulk / len(table.row)) * len(table.row)
-        bulk := make([]interface{}, 0, table.maxCap)
+        if len(table.row) &gt; db.maxBulk </span><span class="cov0" title="0">{
+                table.maxCap = len(table.row)
+        }</span> else<span class="cov8" title="1"> {
+                table.maxCap = (db.maxBulk / len(table.row)) * len(table.row)
+        }</span>
+        <span class="cov8" title="1">bulk := make([]interface{}, 0, table.maxCap)
 
         preRows := reader.PreReadRow()
         preRowNum := len(preRows)
@@ -1497,7 +1501,7 @@ func Connect(driver, dsn string) (*DB, error) <span class="cov8" title="1">{
         switch driver </span>{
         case "sqlite3", "sqlite3_ext", "sqlite":<span class="cov8" title="1">
                 db.quote = "`"
-                db.maxBulk = 500</span>
+                db.maxBulk = 10000</span>
         case "mysql":<span class="cov8" title="1">
                 db.quote = "`"
                 db.maxBulk = 1000</span>
