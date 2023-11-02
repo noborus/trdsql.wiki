@@ -117,7 +117,7 @@
 				
 				<option value="file30">github.com/noborus/trdsql/trdsql.go (76.3%)</option>
 				
-				<option value="file31">github.com/noborus/trdsql/writer.go (97.3%)</option>
+				<option value="file31">github.com/noborus/trdsql/writer.go (97.5%)</option>
 				
 				</select>
 			</div>
@@ -927,28 +927,10 @@ func outGuessFormat(fileName string) trdsql.Format <span class="cov8" title="1">
                         return trdsql.CSV
                 }</span>
                 <span class="cov8" title="1">ext := strings.ToUpper(strings.TrimLeft(dotExt, "."))
-                switch ext </span>{
-                case "CSV":<span class="cov8" title="1">
-                        return trdsql.CSV</span>
-                case "LTSV":<span class="cov8" title="1">
-                        return trdsql.LTSV</span>
-                case "JSON":<span class="cov8" title="1">
-                        return trdsql.JSON</span>
-                case "TBLN":<span class="cov8" title="1">
-                        return trdsql.TBLN</span>
-                case "RAW":<span class="cov8" title="1">
-                        return trdsql.RAW</span>
-                case "MD":<span class="cov8" title="1">
-                        return trdsql.MD</span>
-                case "AT":<span class="cov8" title="1">
-                        return trdsql.AT</span>
-                case "VF":<span class="cov8" title="1">
-                        return trdsql.VF</span>
-                case "JSONL":<span class="cov8" title="1">
-                        return trdsql.JSONL</span>
-                case "YAML", "YML":<span class="cov0" title="0">
-                        return trdsql.YAML</span>
-                }
+                format := trdsql.OutputFormat(ext)
+                if format != trdsql.GUESS </span><span class="cov8" title="1">{
+                        return format
+                }</span>
                 <span class="cov8" title="1">fileName = fileName[0 : len(fileName)-len(dotExt)]</span>
         }
 }
@@ -1462,7 +1444,6 @@ import (
         "database/sql"
 
         // MySQL driver.
-
         _ "github.com/go-sql-driver/mysql"
 
         // PostgreSQL driver.
@@ -4862,6 +4843,21 @@ import (
         "os"
 )
 
+// extToOutFormat is a map of file extensions to formats.
+var extToOutFormat = map[string]Format{
+        "CSV":   CSV,
+        "LTSV":  LTSV,
+        "JSON":  JSON,
+        "JSONL": JSONL,
+        "TBLN":  TBLN,
+        "RAW":   RAW,
+        "MD":    MD,
+        "AT":    AT,
+        "VF":    VF,
+        "YAML":  YAML,
+        "YML":   YAML,
+}
+
 // Writer is an interface that wraps the Write method that writes from the database to a file.
 // Writer is a group of methods called from Export.
 type Writer interface {
@@ -5033,6 +5029,14 @@ func NewWriter(options ...WriteOpt) Writer <span class="cov8" title="1">{
         default:<span class="cov0" title="0">
                 return NewCSVWriter(writeOpts)</span>
         }
+}
+
+// OutputFormat returns the format from the extension.
+func OutputFormat(ext string) Format <span class="cov8" title="1">{
+        if format, ok := extToOutFormat[ext]; ok </span><span class="cov8" title="1">{
+                return format
+        }</span>
+        <span class="cov8" title="1">return GUESS</span>
 }
 </pre>
 		
