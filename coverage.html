@@ -2119,7 +2119,7 @@ func (i *BufferImporter) ImportContext(ctx context.Context, db *DB, query string
         <span class="cov8" title="1">if err := db.CreateTable(i.tableName, names, types, true); err != nil </span><span class="cov0" title="0">{
                 return query, err
         }</span>
-        <span class="cov8" title="1">return query, db.Import(i.tableName, names, i.Reader)</span>
+        <span class="cov8" title="1">return query, db.ImportContext(ctx, i.tableName, names, i.Reader)</span>
 }
 </pre>
 		
@@ -2161,7 +2161,7 @@ func (i *SliceImporter) ImportContext(ctx context.Context, db *DB, query string)
         <span class="cov8" title="1">if err := db.CreateTable(i.tableName, names, types, true); err != nil </span><span class="cov8" title="1">{
                 return query, err
         }</span>
-        <span class="cov8" title="1">return query, db.Import(i.tableName, names, i.SliceReader)</span>
+        <span class="cov8" title="1">return query, db.ImportContext(ctx, i.tableName, names, i.SliceReader)</span>
 }
 </pre>
 		
@@ -3954,14 +3954,15 @@ type RAWWriter struct {
 
 // NewRAWWriter returns RAWWriter.
 func NewRAWWriter(writeOpts *WriteOpts) *RAWWriter <span class="cov8" title="1">{
-        var err error
-        w := &amp;RAWWriter{}
-        w.writer = bufio.NewWriter(writeOpts.OutStream)
-        w.delimiter, err = strconv.Unquote(`"` + writeOpts.OutDelimiter + `"`)
+        delimiter, err := strconv.Unquote(`"` + writeOpts.OutDelimiter + `"`)
         if err != nil </span><span class="cov0" title="0">{
                 debug.Printf("%s\n", err)
         }</span>
-        <span class="cov8" title="1">w.outHeader = writeOpts.OutHeader
+
+        <span class="cov8" title="1">w := &amp;RAWWriter{}
+        w.writer = bufio.NewWriter(writeOpts.OutStream)
+        w.delimiter = delimiter
+        w.outHeader = writeOpts.OutHeader
         if writeOpts.OutUseCRLF </span><span class="cov0" title="0">{
                 w.endLine = "\r\n"
         }</span> else<span class="cov8" title="1"> {
@@ -4418,8 +4419,12 @@ var readerFuncs = map[Format]ReaderFunc{
         }</span>,
 }
 
-var extFormat Format = 100
-var registerMux = &amp;sync.Mutex{}
+var (
+        // extFormat is the next format number to be assigned.
+        extFormat Format = 100
+        // registerMux is a mutex to protect access to the register.
+        registerMux = &amp;sync.Mutex{}
+)
 
 func RegisterReaderFunc(ext string, readerFunc ReaderFunc) <span class="cov0" title="0">{
         registerMux.Lock()
@@ -4613,7 +4618,7 @@ import (
 )
 
 // ValString converts database value to string.
-func ValString(v interface{}) string <span class="cov8" title="1">{
+func ValString(v any) string <span class="cov8" title="1">{
         switch t := v.(type) </span>{
         case nil:<span class="cov8" title="1">
                 return ""</span>
@@ -4637,7 +4642,7 @@ func ValString(v interface{}) string <span class="cov8" title="1">{
         }
 }
 
-func replaceNULL(nullString string, v interface{}) interface{} <span class="cov8" title="1">{
+func replaceNULL(nullString string, v any) any <span class="cov8" title="1">{
         switch t := v.(type) </span>{
         case nil:<span class="cov0" title="0">
                 return nil</span>
