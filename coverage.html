@@ -1482,7 +1482,7 @@ func Connect(driver, dsn string) (*DB, error) <span class="cov8" title="1">{
         switch driver </span>{
         case "sqlite3", "sqlite3_ext", "sqlite":<span class="cov8" title="1">
                 db.quote = "`"
-                db.maxBulk = 10000</span>
+                db.maxBulk = 1000</span>
         case "mysql":<span class="cov8" title="1">
                 db.quote = "`"
                 db.maxBulk = 1000</span>
