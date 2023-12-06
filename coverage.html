@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/noborus/trdsql/analyze.go (80.2%)</option>
 				
-				<option value="file1">github.com/noborus/trdsql/cmd/cmd.go (87.6%)</option>
+				<option value="file1">github.com/noborus/trdsql/cmd/cmd.go (87.7%)</option>
 				
 				<option value="file2">github.com/noborus/trdsql/cmd/config.go (80.0%)</option>
 				
@@ -69,7 +69,7 @@
 				
 				<option value="file6">github.com/noborus/trdsql/debug.go (100.0%)</option>
 				
-				<option value="file7">github.com/noborus/trdsql/exporter.go (79.4%)</option>
+				<option value="file7">github.com/noborus/trdsql/exporter.go (72.1%)</option>
 				
 				<option value="file8">github.com/noborus/trdsql/importer.go (87.0%)</option>
 				
@@ -103,11 +103,11 @@
 				
 				<option value="file23">github.com/noborus/trdsql/output_slice.go (100.0%)</option>
 				
-				<option value="file24">github.com/noborus/trdsql/output_tablewriter.go (96.2%)</option>
+				<option value="file24">github.com/noborus/trdsql/output_tablewriter.go (96.3%)</option>
 				
 				<option value="file25">github.com/noborus/trdsql/output_tbln.go (88.2%)</option>
 				
-				<option value="file26">github.com/noborus/trdsql/output_vertical.go (90.3%)</option>
+				<option value="file26">github.com/noborus/trdsql/output_vertical.go (90.6%)</option>
 				
 				<option value="file27">github.com/noborus/trdsql/output_yaml.go (67.9%)</option>
 				
@@ -115,7 +115,7 @@
 				
 				<option value="file29">github.com/noborus/trdsql/strings.go (88.9%)</option>
 				
-				<option value="file30">github.com/noborus/trdsql/trdsql.go (76.3%)</option>
+				<option value="file30">github.com/noborus/trdsql/trdsql.go (76.9%)</option>
 				
 				<option value="file31">github.com/noborus/trdsql/writer.go (97.5%)</option>
 				
@@ -512,7 +512,10 @@ func (cli Cli) Run(args []string) int <span class="cov8" title="1">{
                 trdsql.EnableDebug()
         }</span>
 
-        <span class="cov8" title="1">cfgFile := configOpen(config)
+        // MultipleQueries is enabled by default.
+        <span class="cov8" title="1">trdsql.EnableMultipleQueries()
+
+        cfgFile := configOpen(config)
         cfg, err := loadConfig(cfgFile)
         if err != nil &amp;&amp; config != "" </span><span class="cov0" title="0">{
                 log.Printf("ERROR: [%s]%s", config, err)
@@ -1523,13 +1526,15 @@ func (d debugT) Printf(format string, args ...interface{}) <span class="cov8" ti
 import (
         "context"
         "log"
+
+        "github.com/noborus/sqlss"
 )
 
 // Exporter is the interface for processing query results.
 // Exporter executes SQL and outputs to Writer.
 type Exporter interface {
-        Export(db *DB, query string) error
-        ExportContext(ctx context.Context, db *DB, query string) error
+        Export(db *DB, sql string) error
+        ExportContext(ctx context.Context, db *DB, sql string) error
 }
 
 // WriteFormat represents a structure that satisfies Exporter.
@@ -1546,14 +1551,27 @@ func NewExporter(writer Writer) *WriteFormat <span class="cov8" title="1">{
 
 // Export is execute SQL(Select) and the result is written out by the writer.
 // Export is called from Exec.
-func (e *WriteFormat) Export(db *DB, query string) error <span class="cov8" title="1">{
+func (e *WriteFormat) Export(db *DB, sql string) error <span class="cov8" title="1">{
         ctx := context.Background()
-        return e.ExportContext(ctx, db, query)
+        return e.ExportContext(ctx, db, sql)
 }</span>
 
 // ExportContext is execute SQL(Select) and the result is written out by the writer.
 // ExportContext is called from ExecContext.
-func (e *WriteFormat) ExportContext(ctx context.Context, db *DB, query string) error <span class="cov8" title="1">{
+func (e *WriteFormat) ExportContext(ctx context.Context, db *DB, sql string) error <span class="cov8" title="1">{
+        queries := sqlss.SplitQueries(sql)
+        if !multi || len(queries) == 1 </span><span class="cov8" title="1">{
+                return e.exportContext(ctx, db, false, sql)
+        }</span>
+        <span class="cov0" title="0">for _, query := range queries </span><span class="cov0" title="0">{
+                if err := e.exportContext(ctx, db, true, query); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+        <span class="cov0" title="0">return nil</span>
+}
+
+func (e *WriteFormat) exportContext(ctx context.Context, db *DB, multi bool, query string) error <span class="cov8" title="1">{
         rows, err := db.SelectContext(ctx, query)
         if err != nil </span><span class="cov8" title="1">{
                 return err
@@ -1570,6 +1588,10 @@ func (e *WriteFormat) ExportContext(ctx context.Context, db *DB, query string) e
                 }</span>
         }()
 
+        // No data is not output for multiple queries.
+        <span class="cov8" title="1">if multi &amp;&amp; len(columns) == 0 </span><span class="cov0" title="0">{
+                return nil
+        }</span>
         <span class="cov8" title="1">values := make([]interface{}, len(columns))
         scanArgs := make([]interface{}, len(columns))
         for i := range values </span><span class="cov8" title="1">{
@@ -1750,7 +1772,9 @@ func TableNames(parsedQuery []string) (map[string]string, []int) <span class="co
                         continue</span>
                 case strings.EqualFold(w, "FROM"),
                         strings.EqualFold(w, "JOIN"),
-                        strings.EqualFold(w, "TABLE"):<span class="cov8" title="1">
+                        strings.EqualFold(w, "TABLE"),
+                        strings.EqualFold(w, "INTO"),
+                        strings.EqualFold(w, "UPDATE"):<span class="cov8" title="1">
                         tableFlag = true
                         frontFlag = true</span>
                 case isSQLKeyWords(w):<span class="cov8" title="1">
@@ -4061,36 +4085,38 @@ import (
 
 // TWWriter provides methods of the Writer interface.
 type TWWriter struct {
-        writer   *tablewriter.Table
-        outNULL  string
-        results  []string
-        needNULL bool
-        markdown bool
+        writeOpts *WriteOpts
+        writer    *tablewriter.Table
+        outNULL   string
+        results   []string
+        needNULL  bool
+        markdown  bool
 }
 
 // NewTWWriter returns TWWriter.
 func NewTWWriter(writeOpts *WriteOpts, markdown bool) *TWWriter <span class="cov8" title="1">{
         w := &amp;TWWriter{}
-        w.writer = tablewriter.NewWriter(writeOpts.OutStream)
-        w.writer.SetAutoFormatHeaders(false)
-        w.writer.SetAutoWrapText(!writeOpts.OutNoWrap)
-        if markdown </span><span class="cov8" title="1">{
-                w.writer.SetBorders(tablewriter.Border{Left: true, Top: false, Right: true, Bottom: false})
-                w.writer.SetCenterSeparator("|")
-        }</span>
-        <span class="cov8" title="1">w.needNULL = writeOpts.OutNeedNULL
+        w.writeOpts = writeOpts
+        w.needNULL = writeOpts.OutNeedNULL
         w.outNULL = writeOpts.OutNULL
         w.markdown = markdown
-        return w</span>
-}
+        return w
+}</span>
 
 // PreWrite is preparation.
 func (w *TWWriter) PreWrite(columns []string, types []string) error <span class="cov8" title="1">{
-        w.writer.SetHeader(columns)
+        w.writer = tablewriter.NewWriter(w.writeOpts.OutStream)
+        w.writer.SetAutoFormatHeaders(false)
+        w.writer.SetAutoWrapText(!w.writeOpts.OutNoWrap)
+        if w.markdown </span><span class="cov8" title="1">{
+                w.writer.SetBorders(tablewriter.Border{Left: true, Top: false, Right: true, Bottom: false})
+                w.writer.SetCenterSeparator("|")
+        }</span>
+        <span class="cov8" title="1">w.writer.SetHeader(columns)
         w.results = make([]string, len(columns))
 
-        return nil
-}</span>
+        return nil</span>
+}
 
 // WriteRow is Addition to array.
 func (w *TWWriter) WriteRow(values []interface{}, columns []string) error <span class="cov8" title="1">{
@@ -4245,6 +4271,7 @@ func NewVFWriter(writeOpts *WriteOpts) *VFWriter <span class="cov8" title="1">{
 
 // PreWrite is preparation.
 func (w *VFWriter) PreWrite(columns []string, types []string) error <span class="cov8" title="1">{
+        w.count = 0
         w.header = make([]string, len(columns))
         w.hSize = 0
         for i, col := range columns </span><span class="cov8" title="1">{
@@ -4674,16 +4701,27 @@ import (
 // AppName is used for command names.
 var AppName = "trdsql"
 
+// multiT is a flag for multiple queries.
+type multiT bool
+
+// multi is a flag for multiple queries.
+var multi = multiT(false)
+
+// EnableMultipleQueries enables multiple queries.
+func EnableMultipleQueries() <span class="cov8" title="1">{
+        multi = true
+}</span>
+
 // TRDSQL represents DB definition and Importer/Exporter interface.
 type TRDSQL struct {
         // Importer is interface of processing to
         // import(create/insert) data.
         Importer Importer
         // Exporter is interface export to the process of
-        //  export(select) from the database.
+        // export(select) from the database.
         Exporter Exporter
 
-        // Driver is database driver name(sqlite3/mysql/postgres).
+        // Driver is database driver name(sqlite3/sqlite/mysql/postgres).
         Driver string
         // Dsn is data source name.
         Dsn string
@@ -4761,6 +4799,7 @@ const (
         PSV
 )
 
+// String returns the string representation of the Format.
 func (f Format) String() string <span class="cov8" title="1">{
         switch f </span>{
         case GUESS:<span class="cov0" title="0">
