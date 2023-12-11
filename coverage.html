@@ -69,7 +69,7 @@
 				
 				<option value="file6">github.com/noborus/trdsql/debug.go (100.0%)</option>
 				
-				<option value="file7">github.com/noborus/trdsql/exporter.go (79.6%)</option>
+				<option value="file7">github.com/noborus/trdsql/exporter.go (81.4%)</option>
 				
 				<option value="file8">github.com/noborus/trdsql/importer.go (87.0%)</option>
 				
@@ -1523,6 +1523,7 @@ func (d debugT) Printf(format string, args ...interface{}) <span class="cov8" ti
 
 import (
         "context"
+        "database/sql"
         "log"
         "strings"
 
@@ -1539,6 +1540,9 @@ type Exporter interface {
 // WriteFormat represents a structure that satisfies Exporter.
 type WriteFormat struct {
         Writer
+        columns []string
+        types   []string
+        multi   bool
 }
 
 // NewExporter returns trdsql default Exporter.
@@ -1559,18 +1563,20 @@ func (e *WriteFormat) Export(db *DB, sql string) error <span class="cov8" title=
 // ExportContext is called from ExecContext.
 func (e *WriteFormat) ExportContext(ctx context.Context, db *DB, sqlQuery string) error <span class="cov8" title="1">{
         queries := sqlss.SplitQueries(sqlQuery)
+        e.multi = false
         if !multi || len(queries) == 1 </span><span class="cov8" title="1">{
-                return e.exportContext(ctx, db, false, sqlQuery)
+                e.multi = true
+                return e.exportContext(ctx, db, sqlQuery)
         }</span>
         <span class="cov8" title="1">for _, query := range queries </span><span class="cov8" title="1">{
-                if err := e.exportContext(ctx, db, true, query); err != nil </span><span class="cov0" title="0">{
+                if err := e.exportContext(ctx, db, query); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
         }
         <span class="cov8" title="1">return nil</span>
 }
 
-func (e *WriteFormat) exportContext(ctx context.Context, db *DB, multi bool, query string) error <span class="cov8" title="1">{
+func (e *WriteFormat) exportContext(ctx context.Context, db *DB, query string) error <span class="cov8" title="1">{
         if db.Tx == nil </span><span class="cov8" title="1">{
                 return ErrNoTransaction
         }</span>
@@ -1594,21 +1600,17 @@ func (e *WriteFormat) exportContext(ctx context.Context, db *DB, multi bool, que
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
+        <span class="cov8" title="1">e.columns = columns
 
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
+        defer func() </span><span class="cov8" title="1">{
                 if err = rows.Close(); err != nil </span><span class="cov0" title="0">{
                         log.Printf("ERROR: close:%s", err)
                 }</span>
         }()
 
         // No data is not output for multiple queries.
-        <span class="cov8" title="1">if multi &amp;&amp; len(columns) == 0 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if e.multi &amp;&amp; len(e.columns) == 0 </span><span class="cov0" title="0">{
                 return nil
-        }</span>
-        <span class="cov8" title="1">values := make([]interface{}, len(columns))
-        scanArgs := make([]interface{}, len(columns))
-        for i := range values </span><span class="cov8" title="1">{
-                scanArgs[i] = &amp;values[i]
         }</span>
 
         <span class="cov8" title="1">columnTypes, err := rows.ColumnTypes()
@@ -1619,8 +1621,19 @@ func (e *WriteFormat) exportContext(ctx context.Context, db *DB, multi bool, que
         for i, ct := range columnTypes </span><span class="cov8" title="1">{
                 types[i] = ct.DatabaseTypeName()
         }</span>
+        <span class="cov8" title="1">e.types = types
 
-        <span class="cov8" title="1">if err := e.Writer.PreWrite(columns, types); err != nil </span><span class="cov0" title="0">{
+        return e.write(ctx, rows)</span>
+}
+
+func (e *WriteFormat) write(ctx context.Context, rows *sql.Rows) error <span class="cov8" title="1">{
+        values := make([]interface{}, len(e.columns))
+        scanArgs := make([]interface{}, len(e.columns))
+        for i := range values </span><span class="cov8" title="1">{
+                scanArgs[i] = &amp;values[i]
+        }</span>
+
+        <span class="cov8" title="1">if err := e.Writer.PreWrite(e.columns, e.types); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
@@ -1634,7 +1647,7 @@ func (e *WriteFormat) exportContext(ctx context.Context, db *DB, multi bool, que
                 <span class="cov8" title="1">if err := rows.Scan(scanArgs...); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
-                <span class="cov8" title="1">if err := e.Writer.WriteRow(values, columns); err != nil </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">if err := e.Writer.WriteRow(values, e.columns); err != nil </span><span class="cov8" title="1">{
                         return err
                 }</span>
         }
