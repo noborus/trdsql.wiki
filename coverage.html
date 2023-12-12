@@ -69,7 +69,7 @@
 				
 				<option value="file6">github.com/noborus/trdsql/debug.go (100.0%)</option>
 				
-				<option value="file7">github.com/noborus/trdsql/exporter.go (81.4%)</option>
+				<option value="file7">github.com/noborus/trdsql/exporter.go (81.0%)</option>
 				
 				<option value="file8">github.com/noborus/trdsql/importer.go (87.0%)</option>
 				
@@ -1549,6 +1549,7 @@ type WriteFormat struct {
 func NewExporter(writer Writer) *WriteFormat <span class="cov8" title="1">{
         return &amp;WriteFormat{
                 Writer: writer,
+                multi:  false,
         }
 }</span>
 
@@ -1563,12 +1564,12 @@ func (e *WriteFormat) Export(db *DB, sql string) error <span class="cov8" title=
 // ExportContext is called from ExecContext.
 func (e *WriteFormat) ExportContext(ctx context.Context, db *DB, sqlQuery string) error <span class="cov8" title="1">{
         queries := sqlss.SplitQueries(sqlQuery)
-        e.multi = false
         if !multi || len(queries) == 1 </span><span class="cov8" title="1">{
-                e.multi = true
                 return e.exportContext(ctx, db, sqlQuery)
         }</span>
-        <span class="cov8" title="1">for _, query := range queries </span><span class="cov8" title="1">{
+
+        <span class="cov8" title="1">e.multi = true
+        for _, query := range queries </span><span class="cov8" title="1">{
                 if err := e.exportContext(ctx, db, query); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
