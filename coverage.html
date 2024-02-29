@@ -71,7 +71,7 @@
 				
 				<option value="file7">github.com/noborus/trdsql/exporter.go (81.0%)</option>
 				
-				<option value="file8">github.com/noborus/trdsql/importer.go (87.0%)</option>
+				<option value="file8">github.com/noborus/trdsql/importer.go (85.5%)</option>
 				
 				<option value="file9">github.com/noborus/trdsql/importer_buffer.go (82.4%)</option>
 				
@@ -1685,7 +1685,6 @@ import (
         "os/user"
         "path/filepath"
         "regexp"
-        "strconv"
         "strings"
 
         "github.com/klauspost/compress/zstd"
@@ -1807,6 +1806,7 @@ func TableNames(parsedQuery []string) (map[string]string, []int) <span class="co
                 case strings.Contains(" \t\r\n;=", w):<span class="cov8" title="1"> // nolint // Because each character is parsed by SQLFields.
                         continue</span>
                 case strings.EqualFold(w, "FROM"),
+                        strings.EqualFold(w, "*FROM"),
                         strings.EqualFold(w, "JOIN"),
                         strings.EqualFold(w, "TABLE"),
                         strings.EqualFold(w, "INTO"),
@@ -1836,20 +1836,20 @@ func TableNames(parsedQuery []string) (map[string]string, []int) <span class="co
 // SQLFields returns an array of string fields
 // (interpreting quotes) from the argument query.
 func SQLFields(query string) []string <span class="cov8" title="1">{
-        parsed := []string{}
-        buf := ""
+        parsed := make([]string, 0, len(query)/2)
+        buf := new(bytes.Buffer)
         var singleQuoted, doubleQuoted, backQuote bool
         for _, r := range query </span><span class="cov8" title="1">{
                 switch r </span>{
                 case ' ', '\t', '\r', '\n', ',', ';', '=', '(', ')':<span class="cov8" title="1">
                         if !singleQuoted &amp;&amp; !doubleQuoted &amp;&amp; !backQuote </span><span class="cov8" title="1">{
-                                if buf != "" </span><span class="cov8" title="1">{
-                                        parsed = append(parsed, buf)
-                                        buf = ""
+                                if buf.Len() != 0 </span><span class="cov8" title="1">{
+                                        parsed = append(parsed, buf.String())
+                                        buf.Reset()
                                 }</span>
                                 <span class="cov8" title="1">parsed = append(parsed, string(r))</span>
                         } else<span class="cov8" title="1"> {
-                                buf += string(r)
+                                buf.WriteRune(r)
                         }</span>
                         <span class="cov8" title="1">continue</span>
                 case '\'':<span class="cov8" title="1">
@@ -1864,11 +1864,19 @@ func SQLFields(query string) []string <span class="cov8" title="1">{
                         if !singleQuoted &amp;&amp; !doubleQuoted </span><span class="cov8" title="1">{
                                 backQuote = !backQuote
                         }</span>
+                case '*':<span class="cov8" title="1">
+                        str := buf.String()
+                        if strings.ToUpper(str) == "SELECT" </span><span class="cov0" title="0">{ // `SELECT*` to `SELECT *`
+                                parsed = append(parsed, str)
+                                parsed = append(parsed, string(r))
+                                buf.Reset()
+                                continue</span>
+                        }
                 }
-                <span class="cov8" title="1">buf += string(r)</span>
+                <span class="cov8" title="1">buf.WriteRune(r)</span>
         }
-        <span class="cov8" title="1">if len(buf) &gt; 0 </span><span class="cov8" title="1">{
-                parsed = append(parsed, buf)
+        <span class="cov8" title="1">if buf.Len() &gt; 0 </span><span class="cov8" title="1">{
+                parsed = append(parsed, buf.String())
         }</span>
         <span class="cov8" title="1">return parsed</span>
 }
@@ -1914,12 +1922,13 @@ func ImportFileContext(ctx context.Context, db *DB, fileName string, readOpts *R
                 return "", err
         }</span>
 
-        <span class="cov8" title="1">tableName := db.QuotedName(fileName)
+        <span class="cov8" title="1">tableName := fileName
         if opts.InJQuery != "" </span><span class="cov8" title="1">{
-                tableName = db.QuotedName(fileName + "::" + "jq" + strconv.Itoa(db.importCount))
+                tableName = fmt.Sprintf("%s::jq%d", fileName, db.importCount)
         }</span>
+        <span class="cov8" title="1">tableName = db.QuotedName(tableName)
 
-        <span class="cov8" title="1">columnNames, err := reader.Names()
+        columnNames, err := reader.Names()
         if err != nil </span><span class="cov0" title="0">{
                 if !errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
                         return tableName, err
