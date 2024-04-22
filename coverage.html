@@ -81,7 +81,7 @@
 				
 				<option value="file12">github.com/noborus/trdsql/input_gw.go (59.6%)</option>
 				
-				<option value="file13">github.com/noborus/trdsql/input_json.go (76.0%)</option>
+				<option value="file13">github.com/noborus/trdsql/input_json.go (76.4%)</option>
 				
 				<option value="file14">github.com/noborus/trdsql/input_ltsv.go (97.3%)</option>
 				
@@ -89,7 +89,7 @@
 				
 				<option value="file16">github.com/noborus/trdsql/input_tbln.go (90.5%)</option>
 				
-				<option value="file17">github.com/noborus/trdsql/input_yaml.go (64.2%)</option>
+				<option value="file17">github.com/noborus/trdsql/input_yaml.go (65.3%)</option>
 				
 				<option value="file18">github.com/noborus/trdsql/output_csv.go (80.8%)</option>
 				
@@ -97,17 +97,17 @@
 				
 				<option value="file20">github.com/noborus/trdsql/output_jsonl.go (100.0%)</option>
 				
-				<option value="file21">github.com/noborus/trdsql/output_ltsv.go (79.2%)</option>
+				<option value="file21">github.com/noborus/trdsql/output_ltsv.go (78.3%)</option>
 				
-				<option value="file22">github.com/noborus/trdsql/output_raw.go (80.0%)</option>
+				<option value="file22">github.com/noborus/trdsql/output_raw.go (79.4%)</option>
 				
 				<option value="file23">github.com/noborus/trdsql/output_slice.go (100.0%)</option>
 				
-				<option value="file24">github.com/noborus/trdsql/output_tablewriter.go (96.3%)</option>
+				<option value="file24">github.com/noborus/trdsql/output_tablewriter.go (96.2%)</option>
 				
-				<option value="file25">github.com/noborus/trdsql/output_tbln.go (88.2%)</option>
+				<option value="file25">github.com/noborus/trdsql/output_tbln.go (87.9%)</option>
 				
-				<option value="file26">github.com/noborus/trdsql/output_vertical.go (90.6%)</option>
+				<option value="file26">github.com/noborus/trdsql/output_vertical.go (90.3%)</option>
 				
 				<option value="file27">github.com/noborus/trdsql/output_yaml.go (67.9%)</option>
 				
@@ -367,6 +367,7 @@ import (
         "github.com/ulikunitz/xz"
 )
 
+// TableQuery is a query to use instead of TABLE.
 const TableQuery = "SELECT * FROM"
 
 // Cli wraps stdout and error output specification.
@@ -2292,10 +2293,9 @@ func NewCSVReader(reader io.Reader, opts *ReadOpts) (*CSVReader, error) <span cl
                 }
                 <span class="cov8" title="1">r.names = make([]string, len(row))
                 for i, col := range row </span><span class="cov8" title="1">{
+                        r.names[i] = col
                         if col == "" </span><span class="cov8" title="1">{
                                 r.names[i] = "c" + strconv.Itoa(i+1)
-                        }</span> else<span class="cov8" title="1"> {
-                                r.names[i] = col
                         }</span>
                 }
                 <span class="cov8" title="1">preReadN--</span>
@@ -2731,12 +2731,8 @@ func (r *JSONReader) objectRow(obj map[string]any) (map[string]any, []string, er
         row := make(map[string]any)
         for k, v := range obj </span><span class="cov8" title="1">{
                 names = append(names, k)
-                if v == nil </span><span class="cov8" title="1">{
-                        row[k] = nil
-                }</span> else<span class="cov8" title="1"> {
-                        row[k] = r.jsonString(v)
-                }</span>
-        }
+                row[k] = r.jsonString(v)
+        }</span>
         <span class="cov8" title="1">return row, names, nil</span>
 }
 
@@ -2791,7 +2787,7 @@ func (r *JSONReader) jqueryRunJsonl(row []any, jsonRow any) ([]any, error) <span
 func (r *JSONReader) jsonString(val any) any <span class="cov8" title="1">{
         var str string
         switch val.(type) </span>{
-        case nil:<span class="cov0" title="0">
+        case nil:<span class="cov8" title="1">
                 return nil</span>
         case map[string]any, []any:<span class="cov8" title="1">
                 b, err := json.Marshal(val)
@@ -3568,12 +3564,8 @@ func (r *YAMLReader) objectRow(obj map[string]any) (map[string]any, []string, er
         row := make(map[string]any)
         for k, v := range obj </span><span class="cov8" title="1">{
                 names = append(names, k)
-                if v == nil </span><span class="cov0" title="0">{
-                        row[k] = nil
-                }</span> else<span class="cov8" title="1"> {
-                        row[k] = r.toString(v)
-                }</span>
-        }
+                row[k] = r.toString(v)
+        }</span>
         <span class="cov8" title="1">return row, names, nil</span>
 }
 
@@ -3584,12 +3576,8 @@ func (r *YAMLReader) objectMapSlice(obj yaml.MapSlice) (map[string]any, []string
         for _, item := range obj </span><span class="cov0" title="0">{
                 key := item.Key.(string)
                 names = append(names, key)
-                if item.Value == nil </span><span class="cov0" title="0">{
-                        row[key] = nil
-                }</span> else<span class="cov0" title="0"> {
-                        row[key] = r.toString(item.Value)
-                }</span>
-        }
+                row[key] = r.toString(item.Value)
+        }</span>
         <span class="cov0" title="0">return row, names, nil</span>
 }
 
@@ -3681,19 +3669,17 @@ func NewCSVWriter(writeOpts *WriteOpts) *CSVWriter <span class="cov8" title="1">
         }</span>
         <span class="cov8" title="1">w.outDelimiter = d
 
+        w.outQuote = 0
         if len(writeOpts.OutQuote) &gt; 0 </span><span class="cov8" title="1">{
                 w.outQuote = ([]rune(writeOpts.OutQuote))[0]
-        }</span> else<span class="cov8" title="1"> {
-                w.outQuote = 0
         }</span>
         <span class="cov8" title="1">w.outAllQuote = writeOpts.OutAllQuotes
         w.outUseCRLF = writeOpts.OutUseCRLF
         w.outHeader = writeOpts.OutHeader
         w.needQuotes = string(w.outDelimiter) + string(w.outQuote) + "\r\n"
+        w.endLine = "\n"
         if writeOpts.OutUseCRLF </span><span class="cov8" title="1">{
                 w.endLine = "\r\n"
-        }</span> else<span class="cov8" title="1"> {
-                w.endLine = "\n"
         }</span>
         <span class="cov8" title="1">w.needNULL = writeOpts.OutNeedNULL
         w.outNULL = writeOpts.OutNULL
@@ -3889,7 +3875,7 @@ func isJSON(s []byte) bool <span class="cov8" title="1">{
         return err == nil</span>
 }
 
-// PostWrite is Actual output.
+// PostWrite is actual output.
 func (w *JSONWriter) PostWrite() error <span class="cov8" title="1">{
         return w.writer.Encode(w.results)
 }</span>
@@ -3970,7 +3956,7 @@ func (w *LTSVWriter) PreWrite(columns []string, types []string) error <span clas
         return nil
 }</span>
 
-// WriteRow is row write.
+// WriteRow is row write to LTSV.
 func (w *LTSVWriter) WriteRow(values []any, labels []string) error <span class="cov8" title="1">{
         for n, col := range values </span><span class="cov8" title="1">{
                 if n &gt; 0 </span><span class="cov8" title="1">{
@@ -3985,11 +3971,9 @@ func (w *LTSVWriter) WriteRow(values []any, labels []string) error <span class="
                         return err
                 }</span>
 
-                <span class="cov8" title="1">str := ""
+                <span class="cov8" title="1">str := ValString(col)
                 if col == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
                         str = w.outNULL
-                }</span> else<span class="cov8" title="1"> {
-                        str = ValString(col)
                 }</span>
                 <span class="cov8" title="1">if _, err := w.writer.WriteString(str); err != nil </span><span class="cov0" title="0">{
                         return err
@@ -4032,10 +4016,9 @@ func NewRAWWriter(writeOpts *WriteOpts) *RAWWriter <span class="cov8" title="1">
         w.writer = bufio.NewWriter(writeOpts.OutStream)
         w.delimiter = delimiter
         w.outHeader = writeOpts.OutHeader
+        w.endLine = "\n"
         if writeOpts.OutUseCRLF </span><span class="cov0" title="0">{
                 w.endLine = "\r\n"
-        }</span> else<span class="cov8" title="1"> {
-                w.endLine = "\n"
         }</span>
         <span class="cov8" title="1">w.needNULL = writeOpts.OutNeedNULL
         w.outNULL = writeOpts.OutNULL
@@ -4069,11 +4052,9 @@ func (w *RAWWriter) WriteRow(values []any, _ []string) error <span class="cov8" 
                                 return err
                         }</span>
                 }
-                <span class="cov8" title="1">str := ""
+                <span class="cov8" title="1">str := ValString(col)
                 if col == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
                         str = w.outNULL
-                }</span> else<span class="cov8" title="1"> {
-                        str = ValString(col)
                 }</span>
                 <span class="cov8" title="1">if _, err := w.writer.WriteString(str); err != nil </span><span class="cov0" title="0">{
                         return err
@@ -4166,22 +4147,20 @@ func (w *TWWriter) PreWrite(columns []string, types []string) error <span class=
 // WriteRow is Addition to array.
 func (w *TWWriter) WriteRow(values []any, columns []string) error <span class="cov8" title="1">{
         for i, col := range values </span><span class="cov8" title="1">{
-                str := ""
-                if col == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
+                str := ValString(col)
+                if w.markdown </span><span class="cov8" title="1">{
+                        str = strings.ReplaceAll(str, `|`, `\|`)
+                }</span>
+                <span class="cov8" title="1">if col == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
                         str = w.outNULL
-                }</span> else<span class="cov8" title="1"> {
-                        str = ValString(col)
-                        if w.markdown </span><span class="cov8" title="1">{
-                                str = strings.ReplaceAll(str, `|`, `\|`)
-                        }</span>
-                }
+                }</span>
                 <span class="cov8" title="1">w.results[i] = str</span>
         }
         <span class="cov8" title="1">w.writer.Append(w.results)
         return nil</span>
 }
 
-// PostWrite is Actual output.
+// PostWrite is actual output.
 func (w *TWWriter) PostWrite() error <span class="cov8" title="1">{
         w.writer.Render()
         return nil
@@ -4233,11 +4212,9 @@ func (w *TBLNWriter) PreWrite(columns []string, types []string) error <span clas
 // WriteRow is row write.
 func (w *TBLNWriter) WriteRow(values []any, columns []string) error <span class="cov8" title="1">{
         for i, col := range values </span><span class="cov8" title="1">{
-                str := ""
+                str := ValString(col)
                 if col == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
                         str = w.outNULL
-                }</span> else<span class="cov8" title="1"> {
-                        str = ValString(col)
                 }</span>
                 <span class="cov8" title="1">w.results[i] = strings.ReplaceAll(str, "\n", "\\n")</span>
         }
@@ -4328,7 +4305,7 @@ func (w *VFWriter) PreWrite(columns []string, types []string) error <span class=
         <span class="cov8" title="1">return nil</span>
 }
 
-// WriteRow is Actual output.
+// WriteRow is actual output.
 func (w *VFWriter) WriteRow(values []any, columns []string) error <span class="cov8" title="1">{
         w.count++
         _, err := fmt.Fprintf(w.writer,
@@ -4338,11 +4315,9 @@ func (w *VFWriter) WriteRow(values []any, columns []string) error <span class="c
         }</span>
         <span class="cov8" title="1">for i, col := range w.header </span><span class="cov8" title="1">{
                 v := w.hSize - runewidth.StringWidth(col)
-                str := ""
+                str := ValString(values[i])
                 if values[i] == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
                         str = w.outNULL
-                }</span> else<span class="cov8" title="1"> {
-                        str = ValString(values[i])
                 }</span>
 
                 <span class="cov8" title="1">_, err := fmt.Fprintf(w.writer,
@@ -4432,7 +4407,7 @@ func compatibleYAML(v any, needNULL bool, outNULL string) any <span class="cov8"
         }
 }
 
-// PostWrite is Actual output.
+// PostWrite is actual output.
 func (w *YAMLWriter) PostWrite() error <span class="cov8" title="1">{
         return w.writer.Encode(w.results)
 }</span>
