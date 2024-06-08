@@ -717,7 +717,7 @@ func Usage(flags *flag.FlagSet) <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">fmt.Fprintf(flags.Output(), "\n%s\n", bold("Examples:"))
         fmt.Fprintf(flags.Output(), "  $ trdsql \"SELECT c1,c2 FROM test.csv\"\n")
-        fmt.Fprintf(flags.Output(), "  $ trdsql -oltsv \"SELECT c1,c2 FROM test.json::items\"\n")
+        fmt.Fprintf(flags.Output(), "  $ trdsql -oltsv \"SELECT c1,c2 FROM test.json::.items\"\n")
         fmt.Fprintf(flags.Output(), "  $ cat test.csv | trdsql -i csv -oltsv \"SELECT c1,c2 FROM -\"\n")</span>
 }
 
