@@ -89,15 +89,15 @@
 				
 				<option value="file16">github.com/noborus/trdsql/input_yaml.go (65.3%)</option>
 				
-				<option value="file17">github.com/noborus/trdsql/output_csv.go (80.8%)</option>
+				<option value="file17">github.com/noborus/trdsql/output_csv.go (76.2%)</option>
 				
 				<option value="file18">github.com/noborus/trdsql/output_json.go (72.7%)</option>
 				
 				<option value="file19">github.com/noborus/trdsql/output_jsonl.go (100.0%)</option>
 				
-				<option value="file20">github.com/noborus/trdsql/output_ltsv.go (78.3%)</option>
+				<option value="file20">github.com/noborus/trdsql/output_ltsv.go (72.4%)</option>
 				
-				<option value="file21">github.com/noborus/trdsql/output_raw.go (79.4%)</option>
+				<option value="file21">github.com/noborus/trdsql/output_raw.go (72.1%)</option>
 				
 				<option value="file22">github.com/noborus/trdsql/output_slice.go (100.0%)</option>
 				
@@ -3522,12 +3522,17 @@ func (w *CSVWriter) PreWrite(columns []string, types []string) error <span class
         if !w.outHeader </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov8" title="1">for n, column := range columns </span><span class="cov8" title="1">{
-                if n &gt; 0 </span><span class="cov8" title="1">{
-                        if _, err := w.writer.WriteRune(w.outDelimiter); err != nil </span><span class="cov0" title="0">{
-                                return err
-                        }</span>
-                }
+        <span class="cov8" title="1">if len(columns) == 0 </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">if err := w.writeColumnString(columns[0]); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">for _, column := range columns[1:] </span><span class="cov8" title="1">{
+                if _, err := w.writer.WriteRune(w.outDelimiter); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
                 <span class="cov8" title="1">if err := w.writeColumnString(column); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
@@ -3538,12 +3543,18 @@ func (w *CSVWriter) PreWrite(columns []string, types []string) error <span class
 
 // WriteRow is row write.
 func (w *CSVWriter) WriteRow(values []any, _ []string) error <span class="cov8" title="1">{
-        for n, column := range values </span><span class="cov8" title="1">{
-                if n &gt; 0 </span><span class="cov8" title="1">{
-                        if _, err := w.writer.WriteRune(w.outDelimiter); err != nil </span><span class="cov0" title="0">{
-                                return err
-                        }</span>
-                }
+        if len(values) == 0 </span><span class="cov0" title="0">{
+                _, err := w.writer.WriteString(w.endLine)
+                return err
+        }</span>
+
+        <span class="cov8" title="1">if err := w.writeColumn(values[0]); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">for _, column := range values[1:] </span><span class="cov8" title="1">{
+                if _, err := w.writer.WriteRune(w.outDelimiter); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
                 <span class="cov8" title="1">if err := w.writeColumn(column); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
@@ -3789,28 +3800,39 @@ func (w *LTSVWriter) PreWrite(columns []string, types []string) error <span clas
 
 // WriteRow is row write to LTSV.
 func (w *LTSVWriter) WriteRow(values []any, labels []string) error <span class="cov8" title="1">{
-        for n, col := range values </span><span class="cov8" title="1">{
-                if n &gt; 0 </span><span class="cov8" title="1">{
-                        if _, err := w.writer.WriteRune(w.delimiter); err != nil </span><span class="cov0" title="0">{
-                                return err
-                        }</span>
-                }
-                <span class="cov8" title="1">if _, err := w.writer.WriteString(labels[n]); err != nil </span><span class="cov0" title="0">{
+        if len(values) == 0 </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">if err := w.writeColumn(labels[0], values[0]); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">for n, col := range values[1:] </span><span class="cov8" title="1">{
+                if _, err := w.writer.WriteRune(w.delimiter); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
-                <span class="cov8" title="1">if err := w.writer.WriteByte(':'); err != nil </span><span class="cov0" title="0">{
-                        return err
-                }</span>
-
-                <span class="cov8" title="1">str := ValString(col)
-                if col == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
-                        str = w.outNULL
-                }</span>
-                <span class="cov8" title="1">if _, err := w.writer.WriteString(str); err != nil </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if err := w.writeColumn(labels[n+1], col); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
         }
         <span class="cov8" title="1">return w.writer.WriteByte('\n')</span>
+}
+
+func (w *LTSVWriter) writeColumn(label string, value any) error <span class="cov8" title="1">{
+        if _, err := w.writer.WriteString(label); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">if err := w.writer.WriteByte(':'); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">str := ValString(value)
+        if value == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
+                str = w.outNULL
+        }</span>
+        <span class="cov8" title="1">if _, err := w.writer.WriteString(str); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
 // PostWrite is flush.
@@ -3861,13 +3883,17 @@ func (w *RAWWriter) PreWrite(columns []string, types []string) error <span class
         if !w.outHeader </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov8" title="1">for n, col := range columns </span><span class="cov8" title="1">{
-                if n &gt; 0 </span><span class="cov8" title="1">{
-                        if _, err := w.writer.WriteString(w.delimiter); err != nil </span><span class="cov0" title="0">{
-                                return err
-                        }</span>
-                }
-                <span class="cov8" title="1">if _, err := w.writer.WriteString(col); err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if len(columns) == 0 </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">if err := w.writeColumn(columns[0]); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">for _, col := range columns[1:] </span><span class="cov8" title="1">{
+                if _, err := w.writer.WriteString(w.delimiter); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov8" title="1">if err := w.writeColumn(col); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
         }
@@ -3877,21 +3903,33 @@ func (w *RAWWriter) PreWrite(columns []string, types []string) error <span class
 
 // WriteRow is row write.
 func (w *RAWWriter) WriteRow(values []any, _ []string) error <span class="cov8" title="1">{
-        for n, col := range values </span><span class="cov8" title="1">{
-                if n &gt; 0 </span><span class="cov8" title="1">{
-                        if _, err := w.writer.WriteString(w.delimiter); err != nil </span><span class="cov0" title="0">{
-                                return err
-                        }</span>
-                }
-                <span class="cov8" title="1">str := ValString(col)
-                if col == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
-                        str = w.outNULL
+        if len(values) == 0 </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">if err := w.writeColumn(values[0]); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">for _, col := range values[1:] </span><span class="cov8" title="1">{
+                if _, err := w.writer.WriteString(w.delimiter); err != nil </span><span class="cov0" title="0">{
+                        return err
                 }</span>
-                <span class="cov8" title="1">if _, err := w.writer.WriteString(str); err != nil </span><span class="cov0" title="0">{
+
+                <span class="cov8" title="1">if err := w.writeColumn(col); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
         }
         <span class="cov8" title="1">return w.writer.WriteByte('\n')</span>
+}
+
+func (w *RAWWriter) writeColumn(value any) error <span class="cov8" title="1">{
+        str := ValString(value)
+        if value == nil &amp;&amp; w.needNULL </span><span class="cov0" title="0">{
+                str = w.outNULL
+        }</span>
+        <span class="cov8" title="1">if _, err := w.writer.WriteString(str); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
 // PostWrite is flush.
