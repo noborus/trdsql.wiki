@@ -428,7 +428,10 @@ var Debug bool
 var rootCmd = &amp;cobra.Command{
         Use:   "trdsql",
         Short: fmt.Sprintf("%s - Execute SQL queries on CSV, LTSV, JSON, YAML and TBLN.", trdsql.AppName),
-        Long:  fmt.Sprintf("%s - Execute SQL queries on CSV, LTSV, JSON, YAML and TBLN.", trdsql.AppName),
+        Long: fmt.Sprintf(`%s - Execute SQL queries on CSV, LTSV, JSON, YAML and TBLN.
+Can output to various formats.
+Supports multiple databases(%s).
+`, trdsql.AppName, strings.Join(sql.Drivers(), "|")),
 
         Run: func(cmd *cobra.Command, args []string) <span class="cov0" title="0">{
                 var writer io.Writer = os.Stdout
@@ -545,6 +548,9 @@ func run(writer io.Writer, cfg *dbConfig, args []string) error <span class="cov0
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
+        <span class="cov0" title="0">if query == "" </span><span class="cov0" title="0">{
+                return fmt.Errorf("no query")
+        }</span>
         <span class="cov0" title="0">if err := trd.ExecContext(ctx, query); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -555,6 +561,7 @@ func run(writer io.Writer, cfg *dbConfig, args []string) error <span class="cov0
                         return err
                 }</span>
         }
+
         <span class="cov0" title="0">return nil</span>
 }
 
