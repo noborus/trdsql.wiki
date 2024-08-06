@@ -404,6 +404,31 @@ var (
         outNull         nilString
 )
 
+// The nilString structure represents a string
+// that distinguishes between empty strings and nil.
+type nilString struct {
+        str   string
+        valid bool
+}
+
+// String returns a string.
+// nilString fills the flag#value interface.
+func (v *nilString) String() string <span class="cov0" title="0">{
+        return v.str
+}</span>
+
+// Set sets the string with the valid flag set to true.
+// nilString fills the flag#value interface.
+func (v *nilString) Set(s string) error <span class="cov0" title="0">{
+        v.str = s
+        v.valid = true
+        return nil
+}</span>
+
+func (v *nilString) Type() string <span class="cov0" title="0">{
+        return "string"
+}</span>
+
 // connection is a driver and dsn connection configuration.
 type connection struct {
         Driver string `json:"driver"`
@@ -424,7 +449,7 @@ const TableQuery = "SELECT * FROM"
 // Debug represents a flag for detailed output.
 var Debug bool
 
-// rootCmd represents the base command when called without any subcommands
+// rootCmd represents the base command when called without any subcommands.
 var rootCmd = &amp;cobra.Command{
         Use:   "trdsql",
         Short: fmt.Sprintf("%s - Execute SQL queries on CSV, LTSV, JSON, YAML and TBLN.", trdsql.AppName),
@@ -441,6 +466,7 @@ Supports multiple databases(%s).
                 }</span>
                 <span class="cov0" title="0">if completion != "" </span><span class="cov0" title="0">{
                         Completion(writer, cmd, completion)
+                        return
                 }</span>
 
                 <span class="cov0" title="0">if Debug </span><span class="cov0" title="0">{
@@ -458,8 +484,8 @@ Supports multiple databases(%s).
                 <span class="cov0" title="0">if analyze != "" || onlySQL != "" </span><span class="cov0" title="0">{
                         if err := analyzeSQL(writer, dbCfg, analyze, onlySQL); err != nil </span><span class="cov0" title="0">{
                                 log.Println(err)
-                                return
                         }</span>
+                        <span class="cov0" title="0">return</span>
                 }
 
                 <span class="cov0" title="0">if err := run(writer, dbCfg, args); err != nil </span><span class="cov0" title="0">{
@@ -469,20 +495,25 @@ Supports multiple databases(%s).
 }
 
 func Completion(writer io.Writer, cmd *cobra.Command, shell string) <span class="cov0" title="0">{
+        var err error
         switch completion </span>{
         case "bash":<span class="cov0" title="0">
-                cmd.GenBashCompletion(writer)</span>
+                err = cmd.GenBashCompletion(writer)</span>
         case "zsh":<span class="cov0" title="0">
-                cmd.GenZshCompletion(writer)</span>
+                err = cmd.GenZshCompletion(writer)</span>
         case "fish":<span class="cov0" title="0">
-                cmd.GenFishCompletion(writer, true)</span>
+                err = cmd.GenFishCompletion(writer, true)</span>
         case "powershell":<span class="cov0" title="0">
-                cmd.GenPowerShellCompletion(writer)</span>
+                err = cmd.GenPowerShellCompletion(writer)</span>
         default:<span class="cov0" title="0">
                 fmt.Fprintf(os.Stderr, "Unknown completion: %s\n", completion)</span>
         }
+        <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
+                fmt.Fprintf(os.Stderr, "Error: %s\n", err)
+        }</span>
 }
 
+// run executes the main process.
 func run(writer io.Writer, cfg *dbConfig, args []string) error <span class="cov0" title="0">{
         driver, dsn := getDB(cfg, cDB, cDriver, cDSN)
         importer := trdsql.NewImporter(
@@ -533,6 +564,7 @@ func run(writer io.Writer, cfg *dbConfig, args []string) error <span class="cov0
                 trdsql.OutStream(writer),
         )
         exporter := trdsql.NewExporter(w)
+
         trd := trdsql.NewTRDSQL(importer, exporter)
 
         if driver != "" </span><span class="cov0" title="0">{
@@ -542,16 +574,17 @@ func run(writer io.Writer, cfg *dbConfig, args []string) error <span class="cov0
                 trd.Dsn = dsn
         }</span>
 
-        <span class="cov0" title="0">ctx := context.Background()
-
-        query, err := getQuery(args, tableName, queryFile)
+        <span class="cov0" title="0">query, err := getQuery(args, tableName, queryFile)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
         <span class="cov0" title="0">if query == "" </span><span class="cov0" title="0">{
                 return fmt.Errorf("no query")
         }</span>
-        <span class="cov0" title="0">if err := trd.ExecContext(ctx, query); err != nil </span><span class="cov0" title="0">{
+
+        <span class="cov0" title="0">ctx := context.Background()
+
+        if err := trd.ExecContext(ctx, query); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
@@ -592,31 +625,6 @@ func strToFormat(format string) trdsql.Format <span class="cov0" title="0">{
                 return trdsql.GUESS</span>
         }
 }
-
-// The nilString structure represents a string
-// that distinguishes between empty strings and nil.
-type nilString struct {
-        str   string
-        valid bool
-}
-
-// String returns a string.
-// nilString fills the flag#value interface.
-func (v *nilString) String() string <span class="cov0" title="0">{
-        return v.str
-}</span>
-
-// Set sets the string with the valid flag set to true.
-// nilString fills the flag#value interface.
-func (v *nilString) Set(s string) error <span class="cov0" title="0">{
-        v.str = s
-        v.valid = true
-        return nil
-}</span>
-
-func (v *nilString) Type() string <span class="cov0" title="0">{
-        return "string"
-}</span>
 
 func analyzeSQL(writer io.Writer, cfg *dbConfig, table string, onlySQL string) error <span class="cov0" title="0">{
         opts := trdsql.NewAnalyzeOpts()
@@ -723,9 +731,11 @@ func initConfig() <span class="cov0" title="0">{
         <span class="cov0" title="0">viper.AutomaticEnv() // read in environment variables that match
 
         // If a config file is found, read it in.
-        if err := viper.ReadInConfig(); err == nil </span>{<span class="cov0" title="0">
-                // fmt.Fprintln(os.Stderr, "Using config file:", viper.ConfigFileUsed())
-        }</span>
+        if err := viper.ReadInConfig(); err == nil </span><span class="cov0" title="0">{
+                if Debug </span><span class="cov0" title="0">{
+                        fmt.Fprintln(os.Stderr, "Using config file:", viper.ConfigFileUsed())
+                }</span>
+        }
         <span class="cov0" title="0">if err := viper.Unmarshal(&amp;dbCfg); err != nil </span><span class="cov0" title="0">{
                 fmt.Println(err)
                 os.Exit(1)
