@@ -61,19 +61,19 @@
 				
 				<option value="file2">github.com/noborus/trdsql/cmd/trdsql/main.go (0.0%)</option>
 				
-				<option value="file3">github.com/noborus/trdsql/database.go (73.6%)</option>
+				<option value="file3">github.com/noborus/trdsql/database.go (73.1%)</option>
 				
 				<option value="file4">github.com/noborus/trdsql/database_connect_cgo.go (92.9%)</option>
 				
 				<option value="file5">github.com/noborus/trdsql/debug.go (33.3%)</option>
 				
-				<option value="file6">github.com/noborus/trdsql/exporter.go (81.0%)</option>
+				<option value="file6">github.com/noborus/trdsql/exporter.go (80.4%)</option>
 				
-				<option value="file7">github.com/noborus/trdsql/importer.go (85.5%)</option>
+				<option value="file7">github.com/noborus/trdsql/importer.go (85.4%)</option>
 				
-				<option value="file8">github.com/noborus/trdsql/importer_buffer.go (82.4%)</option>
+				<option value="file8">github.com/noborus/trdsql/importer_buffer.go (80.0%)</option>
 				
-				<option value="file9">github.com/noborus/trdsql/importer_slice.go (83.3%)</option>
+				<option value="file9">github.com/noborus/trdsql/importer_slice.go (80.0%)</option>
 				
 				<option value="file10">github.com/noborus/trdsql/input_csv.go (89.5%)</option>
 				
@@ -113,7 +113,7 @@
 				
 				<option value="file28">github.com/noborus/trdsql/strings.go (88.9%)</option>
 				
-				<option value="file29">github.com/noborus/trdsql/trdsql.go (76.9%)</option>
+				<option value="file29">github.com/noborus/trdsql/trdsql.go (75.7%)</option>
 				
 				<option value="file30">github.com/noborus/trdsql/writer.go (75.0%)</option>
 				
@@ -535,9 +535,8 @@ func run(writer io.Writer, cfg *dbConfig, args []string) error <span class="cov0
 
         <span class="cov0" title="0">outFormat := strToFormat(outFormat)
         if outFormat == trdsql.GUESS </span><span class="cov0" title="0">{
-                if outWithoutGuess </span><span class="cov0" title="0">{
-                        outFormat = trdsql.CSV
-                }</span> else<span class="cov0" title="0"> {
+                outFormat = trdsql.CSV
+                if !outWithoutGuess </span><span class="cov0" title="0">{
                         outFormat = outGuessFormat(outFile)
                 }</span>
         }
@@ -551,6 +550,7 @@ func run(writer io.Writer, cfg *dbConfig, args []string) error <span class="cov0
         }</span> else<span class="cov0" title="0"> {
                 writer = cWriter
         }</span>
+
         <span class="cov0" title="0">w := trdsql.NewWriter(
                 trdsql.OutDelimiter(outDelimiter),
                 trdsql.OutFormat(outFormat),
@@ -584,13 +584,12 @@ func run(writer io.Writer, cfg *dbConfig, args []string) error <span class="cov0
 
         <span class="cov0" title="0">ctx := context.Background()
 
-        if err := trd.ExecContext(ctx, query); err != nil </span><span class="cov0" title="0">{
+        if err := trd.Exec(ctx, query); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
         <span class="cov0" title="0">if wc, ok := writer.(io.Closer); ok </span><span class="cov0" title="0">{
-                err := wc.Close()
-                if err != nil </span><span class="cov0" title="0">{
+                if err := wc.Close(); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
         }
@@ -958,13 +957,7 @@ func (db *DB) Disconnect() error <span class="cov8" title="1">{
 
 // CreateTable is create a (temporary) table in the database.
 // The arguments are the table name, column name, column type, and temporary flag.
-func (db *DB) CreateTable(tableName string, columnNames []string, columnTypes []string, isTemporary bool) error <span class="cov8" title="1">{
-        return db.CreateTableContext(context.Background(), tableName, columnNames, columnTypes, isTemporary)
-}</span>
-
-// CreateTableContext is create a (temporary) table in the database.
-// The arguments are the table name, column name, column type, and temporary flag.
-func (db *DB) CreateTableContext(ctx context.Context, tableName string, columnNames []string, columnTypes []string, isTemporary bool) error <span class="cov8" title="1">{
+func (db *DB) CreateTable(ctx context.Context, tableName string, columnNames []string, columnTypes []string, isTemporary bool) error <span class="cov8" title="1">{
         if db.Tx == nil </span><span class="cov0" title="0">{
                 return ErrNoTransaction
         }</span>
@@ -1014,12 +1007,7 @@ type importTable struct {
 }
 
 // Import is imports data into a table.
-func (db *DB) Import(tableName string, columnNames []string, reader Reader) error <span class="cov8" title="1">{
-        return db.ImportContext(context.Background(), tableName, columnNames, reader)
-}</span>
-
-// ImportContext is imports data into a table.
-func (db *DB) ImportContext(ctx context.Context, tableName string, columnNames []string, reader Reader) error <span class="cov8" title="1">{
+func (db *DB) Import(ctx context.Context, tableName string, columnNames []string, reader Reader) error <span class="cov8" title="1">{
         if db.Tx == nil </span><span class="cov0" title="0">{
                 return ErrNoTransaction
         }</span>
@@ -1262,14 +1250,9 @@ func (db *DB) QuotedName(orgName string) string <span class="cov8" title="1">{
         return buf.String()</span>
 }
 
-// Select is executes SQL select statements.
-func (db *DB) Select(query string) (*sql.Rows, error) <span class="cov8" title="1">{
-        return db.SelectContext(context.Background(), query)
-}</span>
-
-// SelectContext is executes SQL select statements with context.
-// SelectContext is a wrapper for QueryContext.
-func (db *DB) SelectContext(ctx context.Context, query string) (*sql.Rows, error) <span class="cov8" title="1">{
+// Select is executes SQL select statements with context.
+// Select is a wrapper for QueryContext.
+func (db *DB) Select(ctx context.Context, query string) (*sql.Rows, error) <span class="cov8" title="1">{
         rows, err := db.Tx.QueryContext(ctx, query)
         if err != nil </span><span class="cov8" title="1">{
                 return rows, fmt.Errorf("%w [%s]", err, query)
@@ -1277,7 +1260,7 @@ func (db *DB) SelectContext(ctx context.Context, query string) (*sql.Rows, error
         <span class="cov8" title="1">return rows, nil</span>
 }
 
-func (db *DB) OtherExecContext(ctx context.Context, query string) error <span class="cov8" title="1">{
+func (db *DB) OtherExec(ctx context.Context, query string) error <span class="cov8" title="1">{
         _, err := db.Tx.ExecContext(ctx, query)
         if err != nil </span><span class="cov8" title="1">{
                 return fmt.Errorf("%w [%s]", err, query)
@@ -1382,8 +1365,7 @@ import (
 // Exporter is the interface for processing query results.
 // Exporter executes SQL and outputs to Writer.
 type Exporter interface {
-        Export(db *DB, sql string) error
-        ExportContext(ctx context.Context, db *DB, sql string) error
+        Export(ctx context.Context, db *DB, sql string) error
 }
 
 // WriteFormat represents a structure that satisfies Exporter.
@@ -1403,30 +1385,23 @@ func NewExporter(writer Writer) *WriteFormat <span class="cov8" title="1">{
 }</span>
 
 // Export is execute SQL(Select) and the result is written out by the writer.
-// Export is called from Exec.
-func (e *WriteFormat) Export(db *DB, sql string) error <span class="cov8" title="1">{
-        ctx := context.Background()
-        return e.ExportContext(ctx, db, sql)
-}</span>
-
-// ExportContext is execute SQL(Select) and the result is written out by the writer.
-// ExportContext is called from ExecContext.
-func (e *WriteFormat) ExportContext(ctx context.Context, db *DB, sqlQuery string) error <span class="cov8" title="1">{
+// Export is called from ExecContext.
+func (e *WriteFormat) Export(ctx context.Context, db *DB, sqlQuery string) error <span class="cov8" title="1">{
         queries := sqlss.SplitQueries(sqlQuery)
         if !multi || len(queries) == 1 </span><span class="cov8" title="1">{
-                return e.exportContext(ctx, db, sqlQuery)
+                return e.export(ctx, db, sqlQuery)
         }</span>
 
         <span class="cov8" title="1">e.multi = true
         for _, query := range queries </span><span class="cov8" title="1">{
-                if err := e.exportContext(ctx, db, query); err != nil </span><span class="cov0" title="0">{
+                if err := e.export(ctx, db, query); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
         }
         <span class="cov8" title="1">return nil</span>
 }
 
-func (e *WriteFormat) exportContext(ctx context.Context, db *DB, query string) error <span class="cov8" title="1">{
+func (e *WriteFormat) export(ctx context.Context, db *DB, query string) error <span class="cov8" title="1">{
         if db.Tx == nil </span><span class="cov8" title="1">{
                 return ErrNoTransaction
         }</span>
@@ -1437,11 +1412,11 @@ func (e *WriteFormat) exportContext(ctx context.Context, db *DB, query string) e
         }</span>
         <span class="cov8" title="1">debug.Printf(query)
 
-        if db.isExecContext(query) </span><span class="cov8" title="1">{
-                return db.OtherExecContext(ctx, query)
+        if db.isExec(query) </span><span class="cov8" title="1">{
+                return db.OtherExec(ctx, query)
         }</span>
 
-        <span class="cov8" title="1">rows, err := db.SelectContext(ctx, query)
+        <span class="cov8" title="1">rows, err := db.Select(ctx, query)
         if err != nil </span><span class="cov8" title="1">{
                 return err
         }</span>
@@ -1508,9 +1483,9 @@ func (e *WriteFormat) write(ctx context.Context, rows *sql.Rows) error <span cla
         <span class="cov8" title="1">return e.Writer.PostWrite()</span>
 }
 
-// isExecContext returns true if the query is not a SELECT statement.
+// isExec returns true if the query is not a SELECT statement.
 // Queries that return no rows in SQlite should use ExecContext and therefore return true.
-func (db *DB) isExecContext(query string) bool <span class="cov8" title="1">{
+func (db *DB) isExec(query string) bool <span class="cov8" title="1">{
         if db.driver == "sqlite3" || db.driver == "sqlite" </span><span class="cov8" title="1">{
                 return !strings.HasPrefix(strings.ToUpper(query), "SELECT")
         }</span>
@@ -1566,8 +1541,7 @@ var (
 // Importer parses sql query to decide which file to Import.
 // Therefore, the reader does not receive it directly.
 type Importer interface {
-        Import(db *DB, query string) (string, error)
-        ImportContext(ctx context.Context, db *DB, query string) (string, error)
+        Import(ctx context.Context, db *DB, query string) (string, error)
 }
 
 // ReadFormat represents a structure that satisfies the Importer.
@@ -1596,19 +1570,10 @@ func NewImporter(options ...ReadOpt) *ReadFormat <span class="cov8" title="1">{
 const DefaultDBType = "text"
 
 // Import is parses the SQL statement and imports one or more tables.
-// Import is called from Exec.
+// Import is called from ExecContext.
 // Return the rewritten SQL and error.
 // No error is returned if there is no table to import.
-func (i *ReadFormat) Import(db *DB, query string) (string, error) <span class="cov8" title="1">{
-        ctx := context.Background()
-        return i.ImportContext(ctx, db, query)
-}</span>
-
-// ImportContext is parses the SQL statement and imports one or more tables.
-// ImportContext is called from ExecContext.
-// Return the rewritten SQL and error.
-// No error is returned if there is no table to import.
-func (i *ReadFormat) ImportContext(ctx context.Context, db *DB, query string) (string, error) <span class="cov8" title="1">{
+func (i *ReadFormat) Import(ctx context.Context, db *DB, query string) (string, error) <span class="cov8" title="1">{
         parsedQuery := SQLFields(query)
         tables, tableIdx := TableNames(parsedQuery)
         if len(tables) == 0 </span><span class="cov8" title="1">{
@@ -1618,10 +1583,12 @@ func (i *ReadFormat) ImportContext(ctx context.Context, db *DB, query string) (s
         }</span>
 
         <span class="cov8" title="1">for fileName := range tables </span><span class="cov8" title="1">{
-                tableName, err := ImportFileContext(ctx, db, fileName, i.ReadOpts)
+                tableName, err := ImportFile(ctx, db, fileName, i.ReadOpts)
                 if err != nil </span><span class="cov8" title="1">{
-                        return query, err
-                }</span>
+                        if !errors.Is(err, ErrNoMatchFound) </span><span class="cov8" title="1">{
+                                return query, err
+                        }</span>
+                }
                 <span class="cov8" title="1">if len(tableName) &gt; 0 </span><span class="cov8" title="1">{
                         tables[fileName] = tableName
                 }</span>
@@ -1743,21 +1710,13 @@ func isSQLKeyWords(str string) bool <span class="cov8" title="1">{
 // Return the quoted table name and error.
 // Do not import if file not found (no error).
 // Wildcards can be passed as fileName.
-func ImportFile(db *DB, fileName string, readOpts *ReadOpts) (string, error) <span class="cov8" title="1">{
-        return ImportFileContext(context.Background(), db, fileName, readOpts)
-}</span>
-
-// ImportFileContext is imports a file.
-// Return the quoted table name and error.
-// Do not import if file not found (no error).
-// Wildcards can be passed as fileName.
-func ImportFileContext(ctx context.Context, db *DB, fileName string, readOpts *ReadOpts) (string, error) <span class="cov8" title="1">{
+func ImportFile(ctx context.Context, db *DB, fileName string, readOpts *ReadOpts) (string, error) <span class="cov8" title="1">{
         opts, fileName := GuessOpts(readOpts, fileName)
         db.importCount++
         file, err := importFileOpen(fileName)
         if err != nil </span><span class="cov8" title="1">{
                 debug.Printf("%s\n", err)
-                return "", nil
+                return "", ErrNoMatchFound
         }</span>
 
         <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
@@ -1794,11 +1753,11 @@ func ImportFileContext(ctx context.Context, db *DB, fileName string, readOpts *R
         <span class="cov8" title="1">debug.Printf("Column Names: [%v]", strings.Join(columnNames, ","))
         debug.Printf("Column Types: [%v]", strings.Join(columnTypes, ","))
 
-        if err := db.CreateTableContext(ctx, tableName, columnNames, columnTypes, opts.IsTemporary); err != nil </span><span class="cov0" title="0">{
+        if err := db.CreateTable(ctx, tableName, columnNames, columnTypes, opts.IsTemporary); err != nil </span><span class="cov0" title="0">{
                 return tableName, err
         }</span>
 
-        <span class="cov8" title="1">return tableName, db.ImportContext(ctx, tableName, columnNames, reader)</span>
+        <span class="cov8" title="1">return tableName, db.Import(ctx, tableName, columnNames, reader)</span>
 }
 
 // GuessOpts guesses ReadOpts from the file name and sets it.
@@ -2018,14 +1977,8 @@ func NewBufferImporter(tableName string, r io.Reader, options ...ReadOpt) (*Buff
         }, nil</span>
 }
 
-// Import is a method to import from Reader in BufferImporter.
-func (i *BufferImporter) Import(db *DB, query string) (string, error) <span class="cov8" title="1">{
-        ctx := context.Background()
-        return i.ImportContext(ctx, db, query)
-}</span>
-
 // ImportContext is a method to import from Reader in BufferImporter.
-func (i *BufferImporter) ImportContext(ctx context.Context, db *DB, query string) (string, error) <span class="cov8" title="1">{
+func (i *BufferImporter) Import(ctx context.Context, db *DB, query string) (string, error) <span class="cov8" title="1">{
         names, err := i.Names()
         if err != nil </span><span class="cov0" title="0">{
                 return query, err
@@ -2034,10 +1987,10 @@ func (i *BufferImporter) ImportContext(ctx context.Context, db *DB, query string
         if err != nil </span><span class="cov0" title="0">{
                 return query, err
         }</span>
-        <span class="cov8" title="1">if err := db.CreateTable(i.tableName, names, types, true); err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if err := db.CreateTable(ctx, i.tableName, names, types, true); err != nil </span><span class="cov0" title="0">{
                 return query, err
         }</span>
-        <span class="cov8" title="1">return query, db.ImportContext(ctx, i.tableName, names, i.Reader)</span>
+        <span class="cov8" title="1">return query, db.Import(ctx, i.tableName, names, i.Reader)</span>
 }
 </pre>
 		
@@ -2060,14 +2013,8 @@ func NewSliceImporter(tableName string, data any) *SliceImporter <span class="co
         }
 }</span>
 
-// Import is a method to import from SliceReader in SliceImporter.
-func (i *SliceImporter) Import(db *DB, query string) (string, error) <span class="cov8" title="1">{
-        ctx := context.Background()
-        return i.ImportContext(ctx, db, query)
-}</span>
-
 // ImportContext is a method to import from SliceReader in SliceImporter.
-func (i *SliceImporter) ImportContext(ctx context.Context, db *DB, query string) (string, error) <span class="cov8" title="1">{
+func (i *SliceImporter) Import(ctx context.Context, db *DB, query string) (string, error) <span class="cov8" title="1">{
         names, err := i.Names()
         if err != nil </span><span class="cov0" title="0">{
                 return query, err
@@ -2076,10 +2023,10 @@ func (i *SliceImporter) ImportContext(ctx context.Context, db *DB, query string)
         if err != nil </span><span class="cov0" title="0">{
                 return query, err
         }</span>
-        <span class="cov8" title="1">if err := db.CreateTable(i.tableName, names, types, true); err != nil </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if err := db.CreateTable(ctx, i.tableName, names, types, true); err != nil </span><span class="cov8" title="1">{
                 return query, err
         }</span>
-        <span class="cov8" title="1">return query, db.ImportContext(ctx, i.tableName, names, i.SliceReader)</span>
+        <span class="cov8" title="1">return query, db.Import(ctx, i.tableName, names, i.SliceReader)</span>
 }
 </pre>
 		
@@ -4742,13 +4689,7 @@ func (f Format) String() string <span class="cov8" title="1">{
 }
 
 // Exec is actually executed.
-func (trd *TRDSQL) Exec(sql string) error <span class="cov8" title="1">{
-        ctx := context.Background()
-        return trd.ExecContext(ctx, sql)
-}</span>
-
-// ExecContext is actually executed.
-func (trd *TRDSQL) ExecContext(ctx context.Context, sqlQuery string) error <span class="cov8" title="1">{
+func (trd *TRDSQL) Exec(ctx context.Context, sqlQuery string) error <span class="cov8" title="1">{
         db, err := Connect(trd.Driver, trd.Dsn)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("connect: %w", err)
@@ -4766,14 +4707,14 @@ func (trd *TRDSQL) ExecContext(ctx context.Context, sqlQuery string) error <span
         }</span>
 
         <span class="cov8" title="1">if trd.Importer != nil </span><span class="cov8" title="1">{
-                sqlQuery, err = trd.Importer.ImportContext(ctx, db, sqlQuery)
+                sqlQuery, err = trd.Importer.Import(ctx, db, sqlQuery)
                 if err != nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("import: %w", err)
                 }</span>
         }
 
         <span class="cov8" title="1">if trd.Exporter != nil </span><span class="cov8" title="1">{
-                if err := trd.Exporter.ExportContext(ctx, db, sqlQuery); err != nil </span><span class="cov8" title="1">{
+                if err := trd.Exporter.Export(ctx, db, sqlQuery); err != nil </span><span class="cov8" title="1">{
                         return fmt.Errorf("export: %w", err)
                 }</span>
         }
