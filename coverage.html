@@ -382,14 +382,15 @@ var (
         onlySQL   string
         tableName string
 
-        inFormat    string
-        inDelimiter string
-        inHeader    bool
-        inSkip      int
-        inPreRead   int
-        inJQuery    string
-        inLimitRead int
-        inNull      nilString
+        inFormat     string
+        inDelimiter  string
+        inHeader     bool
+        inSkip       int
+        inPreRead    int
+        inJQuery     string
+        inLimitReadF bool
+        inLimitRead  int
+        inNull       nilString
 
         outFormat       string
         outFile         string
@@ -481,6 +482,17 @@ Supports multiple databases(%s).
                         return
                 }</span>
 
+                <span class="cov0" title="0">if inLimitRead &gt; 0 </span><span class="cov0" title="0">{
+                        inLimitReadF = true
+                        inPreRead = inLimitRead
+                        if inSkip &gt; 0 </span><span class="cov0" title="0">{
+                                inPreRead += inSkip
+                        }</span>
+                        <span class="cov0" title="0">if inHeader </span><span class="cov0" title="0">{
+                                inPreRead++
+                        }</span>
+                }
+
                 <span class="cov0" title="0">if analyze != "" || onlySQL != "" </span><span class="cov0" title="0">{
                         if err := analyzeSQL(writer, dbCfg, analyze, onlySQL); err != nil </span><span class="cov0" title="0">{
                                 log.Println(err)
@@ -518,9 +530,11 @@ func run(writer io.Writer, cfg *dbConfig, args []string) error <span class="cov0
         driver, dsn := getDB(cfg, cDB, cDriver, cDSN)
         importer := trdsql.NewImporter(
                 trdsql.InFormat(strToFormat(inFormat)),
+                trdsql.InDelimiter(inDelimiter),
                 trdsql.InHeader(inHeader),
                 trdsql.InSkip(inSkip),
                 trdsql.InJQ(inJQuery),
+                trdsql.InLimitRead(inLimitReadF),
                 trdsql.InNeedNULL(inNull.valid),
                 trdsql.InNULL(inNull.str),
         )
@@ -664,7 +678,7 @@ func Execute() <span class="cov0" title="0">{
 func init() <span class="cov0" title="0">{
         cobra.OnInitialize(initConfig)
 
-        rootCmd.PersistentFlags().StringVarP(&amp;cfgFile, "config", "c", "", "config file (default is XDG_CONFIG_HOME/trdsql/config.json)")
+        rootCmd.PersistentFlags().StringVarP(&amp;cfgFile, "config", "c", "", "config file (default is $XDG_CONFIG_HOME/trdsql/config.json)")
         rootCmd.PersistentFlags().BoolVarP(&amp;version, "version", "v", false, "display version information.")
         rootCmd.PersistentFlags().BoolVarP(&amp;usage, "help", "h", false, "display usage information.")
         rootCmd.PersistentFlags().BoolVar(&amp;Debug, "debug", false, "debug print.")
@@ -689,7 +703,10 @@ func init() <span class="cov0" title="0">{
         rootCmd.PersistentFlags().Var(&amp;inNull, "null", "value(string) to convert to null on input.")
 
         rootCmd.PersistentFlags().StringVarP(&amp;inFormat, "in", "i", "GUESS", "format for input. [CSV|LTSV|JSON|YAML|TBLN|WIDTH]")
-        rootCmd.PersistentFlags().StringVar(&amp;outDelimiter, "out-delimiter", ",", "field delimiter for output.")
+        rootCmd.RegisterFlagCompletionFunc("in", func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) </span><span class="cov0" title="0">{
+                return []string{"CSV", "LTSV", "JSON", "YAML", "TBLN", "WIDTH"}, cobra.ShellCompDirectiveDefault
+        }</span>)
+        <span class="cov0" title="0">rootCmd.PersistentFlags().StringVar(&amp;outDelimiter, "out-delimiter", ",", "field delimiter for output.")
         rootCmd.PersistentFlags().StringVar(&amp;outFile, "out-file", "", "output file name.")
         rootCmd.PersistentFlags().BoolVar(&amp;outWithoutGuess, "out-without-guess", false, "output without guessing (when using -out).")
         rootCmd.PersistentFlags().StringVar(&amp;outQuote, "out-quote", "\"", "quote character for output.")
@@ -701,11 +718,13 @@ func init() <span class="cov0" title="0">{
         rootCmd.PersistentFlags().Var(&amp;outNull, "out-null", "value(string) to convert from null on output.")
 
         rootCmd.PersistentFlags().StringVarP(&amp;outFormat, "out", "o", "GUESS", "format for output. [CSV|LTSV|JSON|JSONL|RAW|MD|AT|YAML|TBLN]")
+        rootCmd.RegisterFlagCompletionFunc("out", func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) </span><span class="cov0" title="0">{
+                return []string{"CSV", "LTSV", "JSON", "JSONL", "RAW", "MD", "AT", "YAML", "TBLN"}, cobra.ShellCompDirectiveDefault
+        }</span>)
+        <span class="cov0" title="0">rootCmd.PersistentFlags().StringVarP(&amp;completion, "completion", "", "", "generate completion script [bash|zsh|fish|powershell]")
 
-        rootCmd.PersistentFlags().StringVarP(&amp;completion, "completion", "", "", "generate completion script [bash|zsh|fish|powershell]")
-
-        _ = viper.BindPFlag("database", rootCmd.PersistentFlags().Lookup("database"))
-}</span>
+        _ = viper.BindPFlag("database", rootCmd.PersistentFlags().Lookup("database"))</span>
+}
 
 // initConfig reads in config file and ENV variables if set.
 func initConfig() <span class="cov0" title="0">{
