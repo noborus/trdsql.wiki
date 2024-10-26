@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/noborus/trdsql/analyze.go (80.2%)</option>
 				
-				<option value="file1">github.com/noborus/trdsql/cmd/cmd.go (87.7%)</option>
+				<option value="file1">github.com/noborus/trdsql/cmd/cmd.go (87.5%)</option>
 				
 				<option value="file2">github.com/noborus/trdsql/cmd/config.go (80.0%)</option>
 				
@@ -71,7 +71,7 @@
 				
 				<option value="file7">github.com/noborus/trdsql/exporter.go (81.0%)</option>
 				
-				<option value="file8">github.com/noborus/trdsql/importer.go (85.2%)</option>
+				<option value="file8">github.com/noborus/trdsql/importer.go (85.6%)</option>
 				
 				<option value="file9">github.com/noborus/trdsql/importer_buffer.go (82.4%)</option>
 				
@@ -85,41 +85,43 @@
 				
 				<option value="file14">github.com/noborus/trdsql/input_ltsv.go (97.3%)</option>
 				
-				<option value="file15">github.com/noborus/trdsql/input_row_number.go (88.6%)</option>
+				<option value="file15">github.com/noborus/trdsql/input_row_number.go (91.4%)</option>
 				
 				<option value="file16">github.com/noborus/trdsql/input_slice.go (97.7%)</option>
 				
 				<option value="file17">github.com/noborus/trdsql/input_tbln.go (90.5%)</option>
 				
-				<option value="file18">github.com/noborus/trdsql/input_yaml.go (65.3%)</option>
+				<option value="file18">github.com/noborus/trdsql/input_text.go (90.5%)</option>
 				
-				<option value="file19">github.com/noborus/trdsql/output_csv.go (80.8%)</option>
+				<option value="file19">github.com/noborus/trdsql/input_yaml.go (65.3%)</option>
 				
-				<option value="file20">github.com/noborus/trdsql/output_json.go (72.7%)</option>
+				<option value="file20">github.com/noborus/trdsql/output_csv.go (80.8%)</option>
 				
-				<option value="file21">github.com/noborus/trdsql/output_jsonl.go (100.0%)</option>
+				<option value="file21">github.com/noborus/trdsql/output_json.go (72.7%)</option>
 				
-				<option value="file22">github.com/noborus/trdsql/output_ltsv.go (78.3%)</option>
+				<option value="file22">github.com/noborus/trdsql/output_jsonl.go (100.0%)</option>
 				
-				<option value="file23">github.com/noborus/trdsql/output_raw.go (79.4%)</option>
+				<option value="file23">github.com/noborus/trdsql/output_ltsv.go (78.3%)</option>
 				
-				<option value="file24">github.com/noborus/trdsql/output_slice.go (100.0%)</option>
+				<option value="file24">github.com/noborus/trdsql/output_raw.go (79.4%)</option>
 				
-				<option value="file25">github.com/noborus/trdsql/output_tablewriter.go (96.2%)</option>
+				<option value="file25">github.com/noborus/trdsql/output_slice.go (100.0%)</option>
 				
-				<option value="file26">github.com/noborus/trdsql/output_tbln.go (87.9%)</option>
+				<option value="file26">github.com/noborus/trdsql/output_tablewriter.go (96.2%)</option>
 				
-				<option value="file27">github.com/noborus/trdsql/output_vertical.go (90.3%)</option>
+				<option value="file27">github.com/noborus/trdsql/output_tbln.go (87.9%)</option>
 				
-				<option value="file28">github.com/noborus/trdsql/output_yaml.go (67.9%)</option>
+				<option value="file28">github.com/noborus/trdsql/output_vertical.go (90.3%)</option>
 				
-				<option value="file29">github.com/noborus/trdsql/reader.go (75.0%)</option>
+				<option value="file29">github.com/noborus/trdsql/output_yaml.go (67.9%)</option>
 				
-				<option value="file30">github.com/noborus/trdsql/strings.go (88.9%)</option>
+				<option value="file30">github.com/noborus/trdsql/reader.go (75.5%)</option>
 				
-				<option value="file31">github.com/noborus/trdsql/trdsql.go (76.9%)</option>
+				<option value="file31">github.com/noborus/trdsql/strings.go (88.9%)</option>
 				
-				<option value="file32">github.com/noborus/trdsql/writer.go (97.5%)</option>
+				<option value="file32">github.com/noborus/trdsql/trdsql.go (76.9%)</option>
+				
+				<option value="file33">github.com/noborus/trdsql/writer.go (97.5%)</option>
 				
 				</select>
 			</div>
@@ -472,6 +474,7 @@ func (cli Cli) Run(args []string) int <span class="cov8" title="1">{
         flags.IntVar(&amp;inLimitRead, "ilr", 0, "limited number of rows to read.")
         flags.StringVar(&amp;inJQuery, "ijq", "", "jq expression string for input(JSON/JSONL only).")
         flags.Var(&amp;inNull, "inull", "value(string) to convert to null on input.")
+        flags.BoolVar(&amp;inRowNumber, "inum", false, "add row number column.")
 
         flags.BoolVar(&amp;inFlag.CSV, "icsv", false, "CSV format for input.")
         flags.BoolVar(&amp;inFlag.LTSV, "iltsv", false, "LTSV format for input.")
@@ -479,7 +482,7 @@ func (cli Cli) Run(args []string) int <span class="cov8" title="1">{
         flags.BoolVar(&amp;inFlag.YAML, "iyaml", false, "YAML format for input.")
         flags.BoolVar(&amp;inFlag.TBLN, "itbln", false, "TBLN format for input.")
         flags.BoolVar(&amp;inFlag.WIDTH, "iwidth", false, "width specification format for input.")
-        flags.BoolVar(&amp;inRowNumber, "inum", false, "add row number column.")
+        flags.BoolVar(&amp;inFlag.TEXT, "itext", false, "text format for input.")
 
         flags.StringVar(&amp;outFile, "out", "", "output file name.")
         flags.BoolVar(&amp;outWithoutGuess, "out-without-guess", false, "output without guessing (when using -out).")
@@ -849,6 +852,7 @@ type inputFlag struct {
         YAML  bool
         TBLN  bool
         WIDTH bool
+        TEXT  bool
 }
 
 // inputFormat returns format from flag.
@@ -866,6 +870,8 @@ func inputFormat(i inputFlag) trdsql.Format <span class="cov8" title="1">{
                 return trdsql.TBLN</span>
         case i.WIDTH:<span class="cov0" title="0">
                 return trdsql.WIDTH</span>
+        case i.TEXT:<span class="cov0" title="0">
+                return trdsql.TEXT</span>
         default:<span class="cov8" title="1">
                 return trdsql.GUESS</span>
         }
@@ -873,7 +879,7 @@ func inputFormat(i inputFlag) trdsql.Format <span class="cov8" title="1">{
 
 func isInFormat(name string) bool <span class="cov8" title="1">{
         switch name </span>{
-        case "ig", "icsv", "iltsv", "ijson", "iyaml", "itbln", "iwidth":<span class="cov8" title="1">
+        case "ig", "icsv", "iltsv", "ijson", "iyaml", "itbln", "iwidth", "itext":<span class="cov8" title="1">
                 return true</span>
         }
         <span class="cov8" title="1">return false</span>
@@ -1934,7 +1940,7 @@ func ImportFileContext(ctx context.Context, db *DB, fileName string, readOpts *R
         }</span>
         <span class="cov8" title="1">tableName = db.QuotedName(tableName)
 
-        if opts.InRowNumber </span><span class="cov0" title="0">{
+        if opts.InRowNumber </span><span class="cov8" title="1">{
                 reader = newRowNumberReader(reader)
         }</span>
 
@@ -3044,7 +3050,7 @@ func (r *rowNumberReader) ReadRow(row []any) ([]any, error) <span class="cov8" t
         var err error
         r.lineCount++
         r.originRow, err = r.reader.ReadRow(r.originRow)
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov8" title="1">{
                 return nil, err
         }</span>
         <span class="cov8" title="1">if len(r.originRow) == 0 </span><span class="cov0" title="0">{
@@ -3418,6 +3424,73 @@ func (r *TBLNRead) recToRow(rec []string) []any <span class="cov8" title="1">{
 		<pre class="file" id="file18" style="display: none">package trdsql
 
 import (
+        "bufio"
+        "io"
+        "strings"
+)
+
+// TextReader provides a reader for text format.
+type TextReader struct {
+        reader *bufio.Reader
+        num    int
+        maxNum int
+}
+
+// NewTextReader returns a new TextReader.
+func NewTextReader(reader io.Reader, opts *ReadOpts) (*TextReader, error) <span class="cov8" title="1">{
+        r := &amp;TextReader{
+                reader: bufio.NewReader(reader),
+        }
+
+        if opts.InSkip &gt; 0 </span><span class="cov8" title="1">{
+                skipRead(r, opts.InSkip)
+        }</span>
+
+        <span class="cov8" title="1">if opts.InLimitRead </span><span class="cov8" title="1">{
+                r.maxNum = opts.InPreRead
+        }</span>
+        <span class="cov8" title="1">return r, nil</span>
+}
+
+// Names returns column names.
+func (r *TextReader) Names() ([]string, error) <span class="cov8" title="1">{
+        return []string{"text"}, nil
+}</span>
+
+// Types returns column types.
+func (r *TextReader) Types() ([]string, error) <span class="cov8" title="1">{
+        return []string{"text"}, nil
+}</span>
+
+// PreReadRow returns pre-read rows.
+func (r *TextReader) PreReadRow() [][]any <span class="cov8" title="1">{
+        return nil
+}</span>
+
+// ReadRow reads a row.
+func (r *TextReader) ReadRow([]any) ([]any, error) <span class="cov8" title="1">{
+        var builder strings.Builder
+        for </span><span class="cov8" title="1">{
+                if r.maxNum &gt; 0 &amp;&amp; r.num &gt;= r.maxNum </span><span class="cov0" title="0">{
+                        return []any{""}, io.EOF
+                }</span>
+                <span class="cov8" title="1">line, isPrefix, err := r.reader.ReadLine()
+                if err != nil </span><span class="cov8" title="1">{
+                        return []any{""}, err
+                }</span>
+                <span class="cov8" title="1">builder.Write(line)
+                if isPrefix </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">r.num++
+                return []any{builder.String()}, nil</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file19" style="display: none">package trdsql
+
+import (
         "bytes"
         "errors"
         "fmt"
@@ -3729,7 +3802,7 @@ func yamlToStr(buf []byte) string <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file19" style="display: none">package trdsql
+		<pre class="file" id="file20" style="display: none">package trdsql
 
 import (
         "bufio"
@@ -3885,7 +3958,7 @@ func (w *CSVWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file20" style="display: none">package trdsql
+		<pre class="file" id="file21" style="display: none">package trdsql
 
 import (
         "encoding/hex"
@@ -3975,7 +4048,7 @@ func (w *JSONWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file21" style="display: none">package trdsql
+		<pre class="file" id="file22" style="display: none">package trdsql
 
 import (
         "encoding/json"
@@ -4019,7 +4092,7 @@ func (w *JSONLWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file22" style="display: none">package trdsql
+		<pre class="file" id="file23" style="display: none">package trdsql
 
 import (
         "bufio"
@@ -4082,7 +4155,7 @@ func (w *LTSVWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file23" style="display: none">package trdsql
+		<pre class="file" id="file24" style="display: none">package trdsql
 
 import (
         "bufio"
@@ -4163,7 +4236,7 @@ func (w *RAWWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file24" style="display: none">package trdsql
+		<pre class="file" id="file25" style="display: none">package trdsql
 
 // SliceWriter is a structure to receive the result in slice.
 type SliceWriter struct {
@@ -4195,7 +4268,7 @@ func (w *SliceWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file25" style="display: none">package trdsql
+		<pre class="file" id="file26" style="display: none">package trdsql
 
 import (
         "strings"
@@ -4261,7 +4334,7 @@ func (w *TWWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file26" style="display: none">package trdsql
+		<pre class="file" id="file27" style="display: none">package trdsql
 
 import (
         "strings"
@@ -4349,7 +4422,7 @@ func convertType(dbType string) string <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file27" style="display: none">package trdsql
+		<pre class="file" id="file28" style="display: none">package trdsql
 
 import (
         "bufio"
@@ -4432,7 +4505,7 @@ func (w *VFWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file28" style="display: none">package trdsql
+		<pre class="file" id="file29" style="display: none">package trdsql
 
 import (
         "encoding/hex"
@@ -4507,7 +4580,7 @@ func (w *YAMLWriter) PostWrite() error <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file29" style="display: none">package trdsql
+		<pre class="file" id="file30" style="display: none">package trdsql
 
 import (
         "io"
@@ -4557,6 +4630,9 @@ var readerFuncs = map[Format]ReaderFunc{
         }</span>,
         WIDTH: func(reader io.Reader, opts *ReadOpts) (Reader, error) <span class="cov0" title="0">{
                 return NewGWReader(reader, opts)
+        }</span>,
+        TEXT: func(reader io.Reader, opts *ReadOpts) (Reader, error) <span class="cov8" title="1">{
+                return NewTextReader(reader, opts)
         }</span>,
 }
 
@@ -4757,7 +4833,7 @@ func skipRead(r Reader, skipNum int) <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file30" style="display: none">package trdsql
+		<pre class="file" id="file31" style="display: none">package trdsql
 
 import (
         "encoding/hex"
@@ -4809,7 +4885,7 @@ func replaceNULL(nullString string, v any) any <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file31" style="display: none">// Package trdsql implements execute SQL queries on tabular data.
+		<pre class="file" id="file32" style="display: none">// Package trdsql implements execute SQL queries on tabular data.
 //
 // trdsql imports tabular data into a database,
 // executes SQL queries, and executes exports.
@@ -4887,6 +4963,9 @@ const (
         // import
         // Format using guesswidth library.
         WIDTH
+
+        // import
+        TEXT
 
         // export
         // Output as it is.
@@ -5003,7 +5082,7 @@ func (trd *TRDSQL) ExecContext(ctx context.Context, sqlQuery string) error <span
 }
 </pre>
 		
-		<pre class="file" id="file32" style="display: none">package trdsql
+		<pre class="file" id="file33" style="display: none">package trdsql
 
 import (
         "io"
