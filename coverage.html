@@ -75,13 +75,13 @@
 				
 				<option value="file9">github.com/noborus/trdsql/importer_slice.go (80.0%)</option>
 				
-				<option value="file10">github.com/noborus/trdsql/input_csv.go (89.8%)</option>
+				<option value="file10">github.com/noborus/trdsql/input_csv.go (89.5%)</option>
 				
-				<option value="file11">github.com/noborus/trdsql/input_gw.go (61.1%)</option>
+				<option value="file11">github.com/noborus/trdsql/input_gw.go (64.0%)</option>
 				
-				<option value="file12">github.com/noborus/trdsql/input_json.go (76.7%)</option>
+				<option value="file12">github.com/noborus/trdsql/input_json.go (76.8%)</option>
 				
-				<option value="file13">github.com/noborus/trdsql/input_ltsv.go (97.4%)</option>
+				<option value="file13">github.com/noborus/trdsql/input_ltsv.go (97.3%)</option>
 				
 				<option value="file14">github.com/noborus/trdsql/input_row_number.go (80.0%)</option>
 				
@@ -91,7 +91,7 @@
 				
 				<option value="file17">github.com/noborus/trdsql/input_text.go (90.5%)</option>
 				
-				<option value="file18">github.com/noborus/trdsql/input_yaml.go (65.2%)</option>
+				<option value="file18">github.com/noborus/trdsql/input_yaml.go (65.5%)</option>
 				
 				<option value="file19">github.com/noborus/trdsql/output_csv.go (76.2%)</option>
 				
@@ -115,7 +115,7 @@
 				
 				<option value="file29">github.com/noborus/trdsql/reader.go (71.2%)</option>
 				
-				<option value="file30">github.com/noborus/trdsql/strings.go (88.9%)</option>
+				<option value="file30">github.com/noborus/trdsql/strings.go (80.0%)</option>
 				
 				<option value="file31">github.com/noborus/trdsql/trdsql.go (73.7%)</option>
 				
@@ -2155,11 +2155,17 @@ func NewCSVReader(reader io.Reader, opts *ReadOpts) (*CSVReader, error) <span cl
         return r, nil</span>
 }
 
+// NewTSVReader returns TSVReader and error.
+// TSVReader is a type of CSVReader.
+// It is a tab-separated value reader.
 func NewTSVReader(reader io.Reader, opts *ReadOpts) (*CSVReader, error) <span class="cov0" title="0">{
         opts.InDelimiter = "\t"
         return NewCSVReader(reader, opts)
 }</span>
 
+// NewPSVReader returns PSVReader and error.
+// PSVReader is a type of CSVReader.
+// It is a pipe-separated value reader.
 func NewPSVReader(reader io.Reader, opts *ReadOpts) (*CSVReader, error) <span class="cov0" title="0">{
         opts.InDelimiter = "|"
         return NewCSVReader(reader, opts)
@@ -2210,12 +2216,9 @@ func (r *CSVReader) PreReadRow() [][]any <span class="cov8" title="1">{
         rows := make([][]any, rowNum)
         for n := 0; n &lt; rowNum; n++ </span><span class="cov8" title="1">{
                 rows[n] = make([]any, len(r.names))
-                for i, f := range r.preRead[n] </span><span class="cov8" title="1">{
-                        rows[n][i] = f
-                        if r.needNULL </span><span class="cov8" title="1">{
-                                rows[n][i] = replaceNULL(r.inNULL, rows[n][i])
-                        }</span>
-                }
+                for i, field := range r.preRead[n] </span><span class="cov8" title="1">{
+                        rows[n][i] = colValue(field, r.needNULL, r.inNULL)
+                }</span>
         }
         <span class="cov8" title="1">return rows</span>
 }
@@ -2230,17 +2233,19 @@ func (r *CSVReader) ReadRow() ([]any, error) <span class="cov8" title="1">{
         if err != nil </span><span class="cov8" title="1">{
                 return row, err
         }</span>
-        <span class="cov8" title="1">for i := 0; len(row) &gt; i; i++ </span><span class="cov8" title="1">{
-                if len(record) &gt; i </span><span class="cov8" title="1">{
-                        row[i] = record[i]
-                        if r.needNULL </span><span class="cov8" title="1">{
-                                row[i] = replaceNULL(r.inNULL, row[i])
-                        }</span>
-                } else<span class="cov8" title="1"> {
-                        row[i] = nil
-                }</span>
-        }
+        <span class="cov8" title="1">for i := range row </span><span class="cov8" title="1">{
+                row[i] = r.processRecordField(record, i)
+        }</span>
         <span class="cov8" title="1">return row, nil</span>
+}
+
+func (r *CSVReader) processRecordField(record []string, i int) any <span class="cov8" title="1">{
+        if i &gt;= len(record) </span><span class="cov8" title="1">{
+                // Log a warning if the record has fewer elements than expected
+                debug.Printf("Warning: record has fewer elements (%d) than expected columns (%d)", len(record), r.columnNum)
+                return nil
+        }</span>
+        <span class="cov8" title="1">return colValue(record[i], r.needNULL, r.inNULL)</span>
 }
 </pre>
 		
@@ -2281,7 +2286,7 @@ func NewGWReader(reader io.Reader, opts *ReadOpts) (*GWReader, error) <span clas
                 r.scanNum = r.preRead
         }</span>
         <span class="cov8" title="1">r.reader.Scan(r.scanNum)
-        for i := 0; i &lt; opts.InSkip; i++ </span><span class="cov8" title="1">{
+        for range opts.InSkip </span><span class="cov8" title="1">{
                 if _, err := r.reader.Read(); err != nil </span><span class="cov0" title="0">{
                         if errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
                                 return r, nil
@@ -2306,7 +2311,7 @@ func (r *GWReader) setColumnType() <span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">r.types = make([]string, len(r.names))
-        for i := 0; i &lt; len(r.names); i++ </span><span class="cov8" title="1">{
+        for i := range r.names </span><span class="cov8" title="1">{
                 r.types[i] = DefaultDBType
         }</span>
 }
@@ -2331,12 +2336,9 @@ func (r *GWReader) PreReadRow() [][]any <span class="cov0" title="0">{
                         return rows
                 }</span>
                 <span class="cov0" title="0">rows[n] = make([]any, len(r.names))
-                for i := 0; i &lt; len(r.names); i++ </span><span class="cov0" title="0">{
-                        rows[n][i] = record[i]
-                        if r.needNULL </span><span class="cov0" title="0">{
-                                rows[n][i] = replaceNULL(r.inNULL, rows[n][i])
-                        }</span>
-                }
+                for i := range r.names </span><span class="cov0" title="0">{
+                        rows[n][i] = colValue(record[i], r.needNULL, r.inNULL)
+                }</span>
         }
         <span class="cov0" title="0">return rows</span>
 }
@@ -2352,12 +2354,9 @@ func (r *GWReader) ReadRow() ([]any, error) <span class="cov8" title="1">{
         if err != nil </span><span class="cov0" title="0">{
                 return row, err
         }</span>
-        <span class="cov8" title="1">for i := 0; i &lt; len(row); i++ </span><span class="cov8" title="1">{
-                row[i] = record[i]
-                if r.needNULL </span><span class="cov0" title="0">{
-                        row[i] = replaceNULL(r.inNULL, row[i])
-                }</span>
-        }
+        <span class="cov8" title="1">for i := range row </span><span class="cov8" title="1">{
+                row[i] = colValue(record[i], r.needNULL, r.inNULL)
+        }</span>
         <span class="cov8" title="1">return row, nil</span>
 }
 </pre>
@@ -2517,12 +2516,9 @@ func (r *JSONReader) PreReadRow() [][]any <span class="cov8" title="1">{
         rows := make([][]any, len(r.preRead))
         for n, v := range r.preRead </span><span class="cov8" title="1">{
                 rows[n] = make([]any, r.columnNum)
-                for i := 0; i &lt; r.columnNum; i++ </span><span class="cov8" title="1">{
-                        rows[n][i] = v[r.names[i]]
-                        if r.needNULL </span><span class="cov0" title="0">{
-                                rows[n][i] = replaceNULL(r.inNULL, rows[n][i])
-                        }</span>
-                }
+                for i := range r.columnNum </span><span class="cov8" title="1">{
+                        rows[n][i] = colValue(v[r.names[i]], r.needNULL, r.inNULL)
+                }</span>
         }
         <span class="cov8" title="1">return rows</span>
 }
@@ -2634,10 +2630,7 @@ func (r *JSONReader) jsonString(val any) any <span class="cov8" title="1">{
         default:<span class="cov8" title="1">
                 str = ValString(val)</span>
         }
-        <span class="cov8" title="1">if r.needNULL </span><span class="cov8" title="1">{
-                return replaceNULL(r.inNULL, str)
-        }</span>
-        <span class="cov8" title="1">return str</span>
+        <span class="cov8" title="1">return colValue(str, r.needNULL, r.inNULL)</span>
 }
 </pre>
 		
@@ -2679,7 +2672,7 @@ func NewLTSVReader(reader io.Reader, opts *ReadOpts) (*LTSVReader, error) <span 
         r.inNULL = opts.InNULL
 
         names := map[string]bool{}
-        for i := 0; i &lt; opts.InPreRead; i++ </span><span class="cov8" title="1">{
+        for range opts.InPreRead </span><span class="cov8" title="1">{
                 row, keys, err := r.read()
                 if err != nil </span><span class="cov8" title="1">{
                         if !errors.Is(err, io.EOF) </span><span class="cov8" title="1">{
@@ -2691,7 +2684,7 @@ func NewLTSVReader(reader io.Reader, opts *ReadOpts) (*LTSVReader, error) <span 
                 }
 
                 // Add only unique column names.
-                <span class="cov8" title="1">for k := 0; k &lt; len(keys); k++ </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">for k := range keys </span><span class="cov8" title="1">{
                         if !names[keys[k]] </span><span class="cov8" title="1">{
                                 names[keys[k]] = true
                                 r.names = append(r.names, keys[k])
@@ -2732,11 +2725,9 @@ func (r *LTSVReader) PreReadRow() [][]any <span class="cov8" title="1">{
         for n := 0; n &lt; rowNum; n++ </span><span class="cov8" title="1">{
                 rows[n] = make([]any, len(r.names))
                 for i := range r.names </span><span class="cov8" title="1">{
-                        rows[n][i] = r.preRead[n][r.names[i]]
-                        if r.needNULL </span><span class="cov8" title="1">{
-                                rows[n][i] = replaceNULL(r.inNULL, rows[n][i])
-                        }</span>
-                }
+                        f := r.preRead[n][r.names[i]]
+                        rows[n][i] = colValue(f, r.needNULL, r.inNULL)
+                }</span>
         }
         <span class="cov8" title="1">return rows</span>
 }
@@ -2753,11 +2744,8 @@ func (r *LTSVReader) ReadRow() ([]any, error) <span class="cov8" title="1">{
                 return row, err
         }</span>
         <span class="cov8" title="1">for i, name := range r.names </span><span class="cov8" title="1">{
-                row[i] = record[name]
-                if r.needNULL </span><span class="cov8" title="1">{
-                        row[i] = replaceNULL(r.inNULL, row[i])
-                }</span>
-        }
+                row[i] = colValue(record[name], r.needNULL, r.inNULL)
+        }</span>
         <span class="cov8" title="1">return row, nil</span>
 }
 
@@ -2962,7 +2950,7 @@ func structReader(tableName string, val reflect.Value) *SliceReader <span class=
         columnNum := t.NumField()
         names := make([]string, columnNum)
         types := make([]string, columnNum)
-        for i := 0; i &lt; columnNum; i++ </span><span class="cov8" title="1">{
+        for i := range columnNum </span><span class="cov8" title="1">{
                 f := t.Field(i)
                 names[i] = f.Name
                 types[i] = typeToDBType(f.Type.Kind())
@@ -3532,13 +3520,13 @@ func (r *YAMLReader) rowParse(row []any, yamlRow any) []any <span class="cov0" t
         switch m := yamlRow.(type) </span>{
         case map[string]any:<span class="cov0" title="0">
                 for i := range r.names </span><span class="cov0" title="0">{
-                        row[i] = r.toString(m[r.names[i]])
+                        row[i] = r.colValue(m[r.names[i]])
                 }</span>
         default:<span class="cov0" title="0">
                 for i := range r.names </span><span class="cov0" title="0">{
                         row[i] = nil
                 }</span>
-                <span class="cov0" title="0">row[0] = r.toString(yamlRow)</span>
+                <span class="cov0" title="0">row[0] = r.colValue(yamlRow)</span>
         }
         <span class="cov0" title="0">return row</span>
 }
@@ -3549,7 +3537,7 @@ func (r *YAMLReader) objectRow(obj map[string]any) (map[string]any, []string, er
         row := make(map[string]any)
         for k, v := range obj </span><span class="cov8" title="1">{
                 names = append(names, k)
-                row[k] = r.toString(v)
+                row[k] = r.colValue(v)
         }</span>
         <span class="cov8" title="1">return row, names, nil</span>
 }
@@ -3561,7 +3549,7 @@ func (r *YAMLReader) objectMapSlice(obj yaml.MapSlice) (map[string]any, []string
         for _, item := range obj </span><span class="cov0" title="0">{
                 key := item.Key.(string)
                 names = append(names, key)
-                row[key] = r.toString(item.Value)
+                row[key] = r.colValue(item.Value)
         }</span>
         <span class="cov0" title="0">return row, names, nil</span>
 }
@@ -3572,13 +3560,13 @@ func (r *YAMLReader) etcRow(val any) (map[string]any, []string, error) <span cla
         k := "c1"
         names = append(names, k)
         row := make(map[string]any)
-        row[k] = r.toString(val)
+        row[k] = r.colValue(val)
         return row, names, nil
 }</span>
 
-// toString returns a string representation of val.
+// colValue returns a string representation of val.
 // It will be YAML if val is a struct or map, otherwise it will be a string representation of val.
-func (r *YAMLReader) toString(val any) any <span class="cov8" title="1">{
+func (r *YAMLReader) colValue(val any) any <span class="cov8" title="1">{
         var str string
         switch t := val.(type) </span>{
         case nil:<span class="cov0" title="0">
@@ -3598,10 +3586,7 @@ func (r *YAMLReader) toString(val any) any <span class="cov8" title="1">{
         }
         // Remove the last newline.
         <span class="cov8" title="1">str = strings.TrimRight(str, "\n")
-        if r.needNULL </span><span class="cov0" title="0">{
-                return replaceNULL(r.inNULL, str)
-        }</span>
-        <span class="cov8" title="1">return str</span>
+        return colValue(str, r.needNULL, r.inNULL)</span>
 }
 
 // yamlToStr converts marshalled YAML to string.
@@ -4726,20 +4711,23 @@ func ValString(v any) string <span class="cov8" title="1">{
         }
 }
 
-func replaceNULL(nullString string, v any) any <span class="cov8" title="1">{
-        switch t := v.(type) </span>{
+func colValue(value any, replace bool, nullString string) any <span class="cov8" title="1">{
+        if !replace </span><span class="cov8" title="1">{
+                return value
+        }</span>
+        <span class="cov8" title="1">switch t := value.(type) </span>{
         case nil:<span class="cov0" title="0">
                 return nil</span>
         case string:<span class="cov8" title="1">
                 if t == nullString </span><span class="cov8" title="1">{
                         return nil
                 }</span>
-        case []byte:<span class="cov8" title="1">
-                if string(t) == nullString </span><span class="cov8" title="1">{
+        case []byte:<span class="cov0" title="0">
+                if string(t) == nullString </span><span class="cov0" title="0">{
                         return nil
                 }</span>
         }
-        <span class="cov8" title="1">return v</span>
+        <span class="cov8" title="1">return value</span>
 }
 </pre>
 		
