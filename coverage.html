@@ -997,7 +997,7 @@ func (db *DB) CreateTable(ctx context.Context, tableName string, columnNames []s
         }</span>
 
         <span class="cov8" title="1">query := db.queryCreateTable(tableName, columnNames, columnTypes, isTemporary)
-        debug.Printf(query)
+        debug.Printf("%s", query)
         _, err := db.Tx.ExecContext(ctx, query)
         return err</span>
 }
@@ -1066,7 +1066,7 @@ func (db *DB) Import(ctx context.Context, tableName string, columnNames []string
 // copyImport adds rows to a table with the COPY clause (PostgreSQL only).
 func (db *DB) copyImport(ctx context.Context, table *importTable, reader Reader) error <span class="cov0" title="0">{
         query := queryCopy(table)
-        debug.Printf(query)
+        debug.Printf("%s", query)
 
         stmt, err := db.Tx.PrepareContext(ctx, query)
         if err != nil </span><span class="cov0" title="0">{
@@ -1222,7 +1222,7 @@ func (db *DB) bulkStmtOpen(ctx context.Context, table *importTable, stmt *sql.St
 
 func (db *DB) insertPrepare(ctx context.Context, table *importTable) (*sql.Stmt, error) <span class="cov8" title="1">{
         query := queryInsert(table)
-        debug.Printf(query)
+        debug.Printf("%s", query)
 
         stmt, err := db.Tx.PrepareContext(ctx, query)
         if err != nil </span><span class="cov0" title="0">{
@@ -1438,7 +1438,7 @@ func (e *WriteFormat) export(ctx context.Context, db *DB, query string) error <s
         if query == "" </span><span class="cov0" title="0">{
                 return ErrNoStatement
         }</span>
-        <span class="cov8" title="1">debug.Printf(query)
+        <span class="cov8" title="1">debug.Printf("%s", query)
 
         if db.isExec(query) </span><span class="cov8" title="1">{
                 return db.OtherExec(ctx, query)
@@ -2137,7 +2137,7 @@ func NewCSVReader(reader io.Reader, opts *ReadOpts) (*CSVReader, error) <span cl
                                 return r, err
                         }</span>
                         <span class="cov8" title="1">r.setColumnType()
-                        debug.Printf(err.Error())
+                        debug.Printf("%s", err.Error())
                         return r, nil</span>
                 }
                 <span class="cov8" title="1">rows := make([]string, len(row))
@@ -2420,7 +2420,7 @@ func NewJSONReader(reader io.Reader, opts *ReadOpts) (*JSONReader, error) <span 
                         if !errors.Is(err, io.EOF) </span><span class="cov8" title="1">{
                                 return r, fmt.Errorf("%w: %s", ErrInvalidJSON, err)
                         }</span>
-                        <span class="cov8" title="1">debug.Printf(err.Error())
+                        <span class="cov8" title="1">debug.Printf("%s", err.Error())
                         return r, nil</span>
                 }
 
@@ -2679,7 +2679,7 @@ func NewLTSVReader(reader io.Reader, opts *ReadOpts) (*LTSVReader, error) <span 
                                 return r, err
                         }</span>
                         <span class="cov8" title="1">r.setColumnType()
-                        debug.Printf(err.Error())
+                        debug.Printf("%s", err.Error())
                         return r, nil</span>
                 }
 
@@ -3133,7 +3133,7 @@ func NewTBLNReader(reader io.Reader, opts *ReadOpts) (*TBLNRead, error) <span cl
                 if !errors.Is(err, io.EOF) </span><span class="cov8" title="1">{
                         return r, err
                 }</span>
-                <span class="cov8" title="1">debug.Printf(err.Error())
+                <span class="cov8" title="1">debug.Printf("%s", err.Error())
                 return r, nil</span>
         }
 
@@ -3171,7 +3171,7 @@ func NewTBLNReader(reader io.Reader, opts *ReadOpts) (*TBLNRead, error) <span cl
                         if !errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
                                 return r, err
                         }</span>
-                        <span class="cov8" title="1">debug.Printf(err.Error())
+                        <span class="cov8" title="1">debug.Printf("%s", err.Error())
                         return r, nil</span>
                 }
                 <span class="cov8" title="1">r.preRead = append(r.preRead, r.recToRow(rec))</span>
@@ -3376,7 +3376,7 @@ func (r *YAMLReader) yamlParse(opts *ReadOpts) error <span class="cov8" title="1
                         if !errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
                                 return fmt.Errorf("%w: %s", ErrInvalidYAML, err)
                         }</span>
-                        <span class="cov8" title="1">debug.Printf(err.Error())
+                        <span class="cov8" title="1">debug.Printf("%s", err.Error())
                         return nil</span>
                 }
 
