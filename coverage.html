@@ -105,7 +105,7 @@
 				
 				<option value="file24">github.com/noborus/trdsql/output_slice.go (100.0%)</option>
 				
-				<option value="file25">github.com/noborus/trdsql/output_tablewriter.go (96.2%)</option>
+				<option value="file25">github.com/noborus/trdsql/output_tablewriter.go (86.7%)</option>
 				
 				<option value="file26">github.com/noborus/trdsql/output_tbln.go (87.9%)</option>
 				
@@ -119,7 +119,7 @@
 				
 				<option value="file31">github.com/noborus/trdsql/trdsql.go (73.7%)</option>
 				
-				<option value="file32">github.com/noborus/trdsql/writer.go (75.0%)</option>
+				<option value="file32">github.com/noborus/trdsql/writer.go (71.4%)</option>
 				
 				</select>
 			</div>
@@ -144,7 +144,7 @@ import (
         "strings"
 
         "github.com/jwalton/gchalk"
-        "github.com/olekukonko/tablewriter"
+        "github.com/noborus/termhyo"
 )
 
 // AnalyzeOpts represents the options for the operation of Analyze.
@@ -241,21 +241,25 @@ func Analyze(fileName string, opts *AnalyzeOpts, readOpts *ReadOpts) error <span
 }
 
 func typeTableRender(w io.Writer, names []string, columnTypes []string) <span class="cov8" title="1">{
-        typeTable := tablewriter.NewWriter(w)
-        typeTable.SetAutoFormatHeaders(false)
-        typeTable.SetHeader([]string{"column name", "type"})
+        columns := []termhyo.Column{
+                {Title: "column name"},
+                {Title: "type"},
+        }
+        typeTable := termhyo.NewTable(w, columns, termhyo.Border(termhyo.ASCIIStyle))
         for i := range names </span><span class="cov8" title="1">{
-                typeTable.Append([]string{names[i], columnTypes[i]})
+                typeTable.AddRow(names[i], columnTypes[i])
         }</span>
         <span class="cov8" title="1">typeTable.Render()</span>
 }
 
 func sampleTableRender(w io.Writer, names []string, results [][]string) <span class="cov8" title="1">{
-        sampleTable := tablewriter.NewWriter(w)
-        sampleTable.SetAutoFormatHeaders(false)
-        sampleTable.SetHeader(names)
+        columns := make([]termhyo.Column, len(names))
+        for i, name := range names </span><span class="cov8" title="1">{
+                columns[i] = termhyo.Column{Title: name, Width: 0, Align: "left"}
+        }</span>
+        <span class="cov8" title="1">sampleTable := termhyo.NewTable(w, columns, termhyo.Border(termhyo.ASCIIStyle))
         for _, row := range results </span><span class="cov8" title="1">{
-                sampleTable.Append(row)
+                sampleTable.AddRow(row...)
         }</span>
         <span class="cov8" title="1">sampleTable.Render()</span>
 }
@@ -407,6 +411,7 @@ var (
         outUseCRLF      bool
         outHeader       bool
         outNoWrap       bool
+        outNoAlign      bool
         outNull         nilString
 )
 
@@ -581,6 +586,7 @@ func run(writer io.Writer, cfg *dbConfig, args []string) error <span class="cov0
                 trdsql.OutNoWrap(outNoWrap),
                 trdsql.OutNeedNULL(outNull.valid),
                 trdsql.OutNULL(outNull.str),
+                trdsql.OutNoAlign(outNoAlign),
                 trdsql.OutStream(writer),
         )
         exporter := trdsql.NewExporter(w)
@@ -723,6 +729,7 @@ func init() <span class="cov0" title="0">{
         rootCmd.PersistentFlags().BoolVar(&amp;outUseCRLF, "out-crlf", false, "use CRLF for output. End each output line with '\\r\\n' instead of '\\n'.")
         rootCmd.PersistentFlags().BoolVar(&amp;outNoWrap, "out-nowrap", false, "do not wrap long lines(at/md only).")
         rootCmd.PersistentFlags().BoolVar(&amp;outHeader, "out-header", false, "output column name as header.")
+        rootCmd.PersistentFlags().BoolVar(&amp;outNoAlign, "out-no-align", false, "do not align(at/md only).")
         rootCmd.PersistentFlags().StringVar(&amp;outCompression, "out-compression", "", "output compression format. [gz|bz2|zstd|lz4|xz]")
         rootCmd.PersistentFlags().Var(&amp;outNull, "out-null", "value(string) to convert from null on output.")
 
@@ -4114,13 +4121,13 @@ func (w *SliceWriter) PostWrite() error <span class="cov8" title="1">{
 import (
         "strings"
 
-        "github.com/olekukonko/tablewriter"
+        "github.com/noborus/termhyo"
 )
 
 // TWWriter provides methods of the Writer interface.
 type TWWriter struct {
         writeOpts *WriteOpts
-        writer    *tablewriter.Table
+        writer    *termhyo.Table
         outNULL   string
         results   []string
         needNULL  bool
@@ -4139,15 +4146,28 @@ func NewTWWriter(writeOpts *WriteOpts, markdown bool) *TWWriter <span class="cov
 
 // PreWrite is preparation.
 func (w *TWWriter) PreWrite(columns []string, types []string) error <span class="cov8" title="1">{
-        w.writer = tablewriter.NewWriter(w.writeOpts.OutStream)
-        w.writer.SetAutoFormatHeaders(false)
-        w.writer.SetAutoWrapText(!w.writeOpts.OutNoWrap)
-        if w.markdown </span><span class="cov8" title="1">{
-                w.writer.SetBorders(tablewriter.Border{Left: true, Top: false, Right: true, Bottom: false})
-                w.writer.SetCenterSeparator("|")
+        cols := make([]termhyo.Column, len(columns))
+
+        for i, name := range columns </span><span class="cov8" title="1">{
+                cols[i] = termhyo.Column{
+                        Title: name,
+                        Width: 0,
+                        Align: "left",
+                }
         }</span>
-        <span class="cov8" title="1">w.writer.SetHeader(columns)
-        w.results = make([]string, len(columns))
+        <span class="cov8" title="1">if w.markdown </span><span class="cov8" title="1">{
+                w.writer = termhyo.NewTable(w.writeOpts.OutStream, cols, termhyo.Border(termhyo.MarkdownStyle))
+                if w.writeOpts.OutNoAlign </span><span class="cov0" title="0">{
+                        w.writer.SetAutoAlign(false)
+                }</span>
+        } else<span class="cov8" title="1"> {
+                w.writer = termhyo.NewTable(w.writeOpts.OutStream, cols, termhyo.Border(termhyo.ASCIIStyle))
+                if w.writeOpts.OutNoAlign </span><span class="cov0" title="0">{
+                        w.writer.SetHeaderStyleWithoutBorders(termhyo.DefaultHeaderStyle())
+                        w.writer.SetAutoAlign(false)
+                }</span>
+        }
+        <span class="cov8" title="1">w.results = make([]string, len(columns))
 
         return nil</span>
 }
@@ -4164,7 +4184,7 @@ func (w *TWWriter) WriteRow(values []any, columns []string) error <span class="c
                 }</span>
                 <span class="cov8" title="1">w.results[i] = str</span>
         }
-        <span class="cov8" title="1">w.writer.Append(w.results)
+        <span class="cov8" title="1">w.writer.AddRow(w.results...)
         return nil</span>
 }
 
@@ -4985,6 +5005,8 @@ type WriteOpts struct {
         OutNeedNULL bool
         // OutJSONToYAML is true, convert JSON to YAML(Use only YAML).
         OutJSONToYAML bool
+        // OutNoAlign is true, do not align the output (Use only AT and MD).
+        OutNoAlign bool
 }
 
 // WriteOpt is a function to set WriteOpts.
@@ -5050,6 +5072,14 @@ func OutNeedNULL(n bool) WriteOpt <span class="cov0" title="0">{
 func OutNULL(s string) WriteOpt <span class="cov0" title="0">{
         return func(args *WriteOpts) </span><span class="cov0" title="0">{
                 args.OutNULL = s
+        }</span>
+}
+
+// OutNoAlign sets the output alignment.
+// If true, the output is not aligned (Use only AT and MD).
+func OutNoAlign(n bool) WriteOpt <span class="cov0" title="0">{
+        return func(args *WriteOpts) </span><span class="cov0" title="0">{
+                args.OutNoAlign = n
         }</span>
 }
 
