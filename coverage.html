@@ -245,7 +245,7 @@ func typeTableRender(w io.Writer, names []string, columnTypes []string) <span cl
                 {Title: "column name"},
                 {Title: "type"},
         }
-        typeTable := termhyo.NewTable(w, columns, termhyo.Border(termhyo.ASCIIStyle))
+        typeTable := termhyo.NewTable(w, columns)
         for i := range names </span><span class="cov8" title="1">{
                 typeTable.AddRow(names[i], columnTypes[i])
         }</span>
@@ -257,7 +257,7 @@ func sampleTableRender(w io.Writer, names []string, results [][]string) <span cl
         for i, name := range names </span><span class="cov8" title="1">{
                 columns[i] = termhyo.Column{Title: name, Width: 0, Align: "left"}
         }</span>
-        <span class="cov8" title="1">sampleTable := termhyo.NewTable(w, columns, termhyo.Border(termhyo.ASCIIStyle))
+        <span class="cov8" title="1">sampleTable := termhyo.NewTable(w, columns)
         for _, row := range results </span><span class="cov8" title="1">{
                 sampleTable.AddRow(row...)
         }</span>
