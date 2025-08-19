@@ -105,7 +105,7 @@
 				
 				<option value="file24">github.com/noborus/trdsql/output_slice.go (100.0%)</option>
 				
-				<option value="file25">github.com/noborus/trdsql/output_tablewriter.go (86.7%)</option>
+				<option value="file25">github.com/noborus/trdsql/output_table.go (83.8%)</option>
 				
 				<option value="file26">github.com/noborus/trdsql/output_tbln.go (87.9%)</option>
 				
@@ -4149,12 +4149,17 @@ func (w *TWWriter) PreWrite(columns []string, types []string) error <span class=
         cols := make([]termhyo.Column, len(columns))
 
         for i, name := range columns </span><span class="cov8" title="1">{
-                cols[i] = termhyo.Column{
+                align := termhyo.Left
+                typ := strings.ToUpper(types[i])
+                if isNumericType(typ) </span><span class="cov0" title="0">{
+                        align = termhyo.Right
+                }</span>
+                <span class="cov8" title="1">cols[i] = termhyo.Column{
                         Title: name,
                         Width: 0,
-                        Align: "left",
-                }
-        }</span>
+                        Align: align,
+                }</span>
+        }
         <span class="cov8" title="1">if w.markdown </span><span class="cov8" title="1">{
                 w.writer = termhyo.NewTable(w.writeOpts.OutStream, cols, termhyo.Border(termhyo.MarkdownStyle))
                 if w.writeOpts.OutNoAlign </span><span class="cov0" title="0">{
@@ -4193,6 +4198,16 @@ func (w *TWWriter) PostWrite() error <span class="cov8" title="1">{
         w.writer.Render()
         return nil
 }</span>
+
+// isNumericType returns true if the type string represents a numeric type.
+func isNumericType(typ string) bool <span class="cov8" title="1">{
+        switch strings.ToUpper(typ) </span>{
+        case "INT", "INT2", "INT4", "INT8", "INTEGER", "BIGINT", "SMALLINT", "TINYINT", "MEDIUMINT",
+                "DECIMAL", "NUMERIC", "FLOAT", "FLOAT4", "FLOAT8", "DOUBLE", "REAL", "NUMBER":<span class="cov0" title="0">
+                return true</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
 </pre>
 		
 		<pre class="file" id="file26" style="display: none">package trdsql
