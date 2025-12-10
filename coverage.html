@@ -117,7 +117,7 @@
 				
 				<option value="file30">github.com/noborus/trdsql/reader.go (75.5%)</option>
 				
-				<option value="file31">github.com/noborus/trdsql/strings.go (88.9%)</option>
+				<option value="file31">github.com/noborus/trdsql/strings.go (83.3%)</option>
 				
 				<option value="file32">github.com/noborus/trdsql/trdsql.go (76.9%)</option>
 				
@@ -4851,7 +4851,7 @@ func ValString(v any) string <span class="cov8" title="1">{
                         return string(t)
                 }</span>
                 <span class="cov8" title="1">return `\x` + hex.EncodeToString(t)</span>
-        case int:<span class="cov8" title="1">
+        case int:<span class="cov0" title="0">
                 return strconv.Itoa(t)</span>
         case int32:<span class="cov0" title="0">
                 return strconv.FormatInt(int64(t), 10)</span>
