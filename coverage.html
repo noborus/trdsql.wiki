@@ -761,7 +761,8 @@ func quoteOpts(opts *trdsql.AnalyzeOpts, driver string) *trdsql.AnalyzeOpts <spa
 }
 
 func optsCommand(opts *trdsql.AnalyzeOpts, args []string) *trdsql.AnalyzeOpts <span class="cov8" title="1">{
-        command := args[0]
+        var command strings.Builder
+        command.WriteString(args[0])
         omitFlag := false
         for _, arg := range args[1:] </span><span class="cov8" title="1">{
                 if omitFlag </span><span class="cov8" title="1">{
@@ -779,9 +780,9 @@ func optsCommand(opts *trdsql.AnalyzeOpts, args []string) *trdsql.AnalyzeOpts <s
                 <span class="cov8" title="1">if len(arg) &lt;= 1 || arg[0] != '-' </span><span class="cov8" title="1">{
                         arg = quotedArg(arg)
                 }</span>
-                <span class="cov8" title="1">command += " " + arg</span>
+                <span class="cov8" title="1">command.WriteString(" " + arg)</span>
         }
-        <span class="cov8" title="1">opts.Command = command
+        <span class="cov8" title="1">opts.Command = command.String()
         return opts</span>
 }
 
@@ -2406,7 +2407,7 @@ func (r *CSVReader) Types() ([]string, error) <span class="cov8" title="1">{
 func (r *CSVReader) PreReadRow() [][]any <span class="cov8" title="1">{
         rowNum := len(r.preRead)
         rows := make([][]any, rowNum)
-        for n := 0; n &lt; rowNum; n++ </span><span class="cov8" title="1">{
+        for n := range rowNum </span><span class="cov8" title="1">{
                 rows[n] = make([]any, len(r.names))
                 for i, f := range r.preRead[n] </span><span class="cov8" title="1">{
                         rows[n][i] = f
@@ -2546,7 +2547,7 @@ func (r *GWReader) ReadRow(row []any) ([]any, error) <span class="cov8" title="1
         if err != nil </span><span class="cov0" title="0">{
                 return row, err
         }</span>
-        <span class="cov8" title="1">for i := 0; i &lt; len(row); i++ </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">for i := range row </span><span class="cov8" title="1">{
                 row[i] = record[i]
                 if r.needNULL </span><span class="cov0" title="0">{
                         row[i] = replaceNULL(r.inNULL, row[i])
@@ -2881,7 +2882,7 @@ func NewLTSVReader(reader io.Reader, opts *ReadOpts) (*LTSVReader, error) <span 
                 }
 
                 // Add only unique column names.
-                <span class="cov8" title="1">for k := 0; k &lt; len(keys); k++ </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">for k := range keys </span><span class="cov8" title="1">{
                         if !names[keys[k]] </span><span class="cov8" title="1">{
                                 names[keys[k]] = true
                                 r.names = append(r.names, keys[k])
@@ -2918,7 +2919,7 @@ func (r *LTSVReader) Types() ([]string, error) <span class="cov8" title="1">{
 func (r *LTSVReader) PreReadRow() [][]any <span class="cov8" title="1">{
         rowNum := len(r.preRead)
         rows := make([][]any, rowNum)
-        for n := 0; n &lt; rowNum; n++ </span><span class="cov8" title="1">{
+        for n := range rowNum </span><span class="cov8" title="1">{
                 rows[n] = make([]any, len(r.names))
                 for i := range r.names </span><span class="cov8" title="1">{
                         rows[n][i] = r.preRead[n][r.names[i]]
@@ -3150,7 +3151,7 @@ func structReader(tableName string, val reflect.Value) *SliceReader <span class=
         columnNum := t.NumField()
         names := make([]string, columnNum)
         types := make([]string, columnNum)
-        for i := 0; i &lt; columnNum; i++ </span><span class="cov8" title="1">{
+        for i := range columnNum </span><span class="cov8" title="1">{
                 f := t.Field(i)
                 names[i] = f.Name
                 types[i] = typeToDBType(f.Type.Kind())
@@ -3199,13 +3200,13 @@ func structSliceReader(tableName string, val reflect.Value) *SliceReader <span c
         columnNum := t.NumField()
         names := make([]string, columnNum)
         types := make([]string, columnNum)
-        for i := 0; i &lt; columnNum; i++ </span><span class="cov8" title="1">{
+        for i := range columnNum </span><span class="cov8" title="1">{
                 f := t.Field(i)
                 names[i] = f.Name
                 types[i] = typeToDBType(f.Type.Kind())
         }</span>
         <span class="cov8" title="1">data := make([][]any, 0)
-        for i := 0; i &lt; length; i++ </span><span class="cov8" title="1">{
+        for i := range length </span><span class="cov8" title="1">{
                 rows := val.Index(i)
                 r := make([]any, rows.NumField())
                 for j := 0; j &lt; rows.NumField(); j++ </span><span class="cov8" title="1">{
@@ -3227,14 +3228,14 @@ func sliceSliceReader(tableName string, val reflect.Value) *SliceReader <span cl
         columnNum := col.Len()
         names := make([]string, columnNum)
         types := make([]string, columnNum)
-        for i := 0; i &lt; columnNum; i++ </span><span class="cov8" title="1">{
+        for i := range columnNum </span><span class="cov8" title="1">{
                 names[i] = fmt.Sprintf("c%d", i+1)
                 colType := reflect.ValueOf(col.Index(i).Interface()).Kind()
                 types[i] = typeToDBType(colType)
         }</span>
 
         <span class="cov8" title="1">data := make([][]any, 0)
-        for i := 0; i &lt; length; i++ </span><span class="cov8" title="1">{
+        for i := range length </span><span class="cov8" title="1">{
                 data = append(data, val.Index(i).Interface().([]any))
         }</span>
         <span class="cov8" title="1">return &amp;SliceReader{
@@ -3252,7 +3253,7 @@ func interfaceSliceReader(tableName string, val reflect.Value) *SliceReader <spa
         names := []string{"c1"}
         types := []string{typeToDBType(t.Kind())}
         data := make([][]any, length)
-        for i := 0; i &lt; length; i++ </span><span class="cov8" title="1">{
+        for i := range length </span><span class="cov8" title="1">{
                 data[i] = []any{val.Index(i).Interface()}
         }</span>
         <span class="cov8" title="1">return &amp;SliceReader{
@@ -4907,7 +4908,7 @@ func NewReader(reader io.Reader, readOpts *ReadOpts) (Reader, error) <span class
 
 func skipRead(r Reader, skipNum int) <span class="cov8" title="1">{
         skip := make([]any, 1)
-        for i := 0; i &lt; skipNum; i++ </span><span class="cov8" title="1">{
+        for range skipNum </span><span class="cov8" title="1">{
                 row, err := r.ReadRow(skip)
                 if err != nil </span><span class="cov0" title="0">{
                         log.Printf("ERROR: skip error %s", err)
