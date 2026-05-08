@@ -2273,7 +2273,7 @@ import (
         "strconv"
 )
 
-// CSVReader provides methods of the Reader interface.
+// CSVReader parses delimiter-separated records.
 type CSVReader struct {
         reader    *csv.Reader
         inNULL    string
@@ -2284,7 +2284,7 @@ type CSVReader struct {
         needNULL  bool
 }
 
-// NewCSVReader returns CSVReader and error.
+// NewCSVReader returns a CSVReader configured with input options.
 func NewCSVReader(reader io.Reader, opts *ReadOpts) (*CSVReader, error) <span class="cov8" title="1">{
         r := &amp;CSVReader{}
         r.reader = csv.NewReader(reader)
@@ -2380,7 +2380,7 @@ func delimiter(sepString string) (rune, error) <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">sepRunes, err := strconv.Unquote(`'` + sepString + `'`)
         if err != nil </span><span class="cov8" title="1">{
-                return ',', fmt.Errorf("can not get separator: %w:\"%s\"", err, sepString)
+                return ',', fmt.Errorf("cannot get separator: %w:\"%s\"", err, sepString)
         }</span>
         <span class="cov8" title="1">sepRune := ([]rune(sepRunes))[0]
         return sepRune, err</span>
@@ -2403,7 +2403,7 @@ func (r *CSVReader) Types() ([]string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">return r.types, nil</span>
 }
 
-// PreReadRow is returns only columns that store preread rows.
+// PreReadRow returns only columns that store preread rows.
 func (r *CSVReader) PreReadRow() [][]any <span class="cov8" title="1">{
         rowNum := len(r.preRead)
         rows := make([][]any, rowNum)
@@ -2419,7 +2419,7 @@ func (r *CSVReader) PreReadRow() [][]any <span class="cov8" title="1">{
         <span class="cov8" title="1">return rows</span>
 }
 
-// ReadRow is read the rest of the row.
+// ReadRow reads the rest of the row.
 func (r *CSVReader) ReadRow(row []any) ([]any, error) <span class="cov8" title="1">{
         if r.limitRead </span><span class="cov0" title="0">{
                 return nil, io.EOF
@@ -2451,7 +2451,8 @@ import (
         "github.com/noborus/guesswidth"
 )
 
-// GWReader provides methods of the Reader interface.
+// GWReader is a fixed-width style reader backed by guesswidth.
+// It guesses widths from input and splits each line by those widths.
 type GWReader struct {
         reader    *guesswidth.GuessWidth
         scanNum   int
@@ -2463,7 +2464,7 @@ type GWReader struct {
         needNULL  bool
 }
 
-// NewGWReader returns GWReader and error.
+// NewGWReader returns a GWReader initialized with guessed column widths.
 func NewGWReader(reader io.Reader, opts *ReadOpts) (*GWReader, error) <span class="cov8" title="1">{
         r := &amp;GWReader{}
         r.reader = guesswidth.NewReader(reader)
@@ -2576,7 +2577,7 @@ import (
         "github.com/itchyny/gojq"
 )
 
-// JSONReader provides methods of the Reader interface.
+// JSONReader parses JSON objects and arrays as tabular input.
 type JSONReader struct {
         reader    *json.Decoder
         query     *gojq.Query
@@ -2589,7 +2590,7 @@ type JSONReader struct {
         needNULL  bool
 }
 
-// NewJSONReader returns JSONReader and error.
+// NewJSONReader returns a JSONReader configured with input options and jq filter.
 func NewJSONReader(reader io.Reader, opts *ReadOpts) (*JSONReader, error) <span class="cov8" title="1">{
         r := &amp;JSONReader{}
         r.reader = json.NewDecoder(reader)
@@ -2842,7 +2843,7 @@ import (
         "strings"
 )
 
-// LTSVReader provides methods of the Reader interface.
+// LTSVReader parses LTSV (tab-separated key:value pairs).
 type LTSVReader struct {
         reader    *bufio.Reader
         delimiter string
@@ -2854,7 +2855,7 @@ type LTSVReader struct {
         needNULL  bool
 }
 
-// NewLTSVReader returns LTSVReader and error.
+// NewLTSVReader returns an LTSVReader configured with input options.
 func NewLTSVReader(reader io.Reader, opts *ReadOpts) (*LTSVReader, error) <span class="cov8" title="1">{
         r := &amp;LTSVReader{}
         r.reader = bufio.NewReader(reader)
@@ -3100,7 +3101,7 @@ type SliceReader struct {
 // and an array of structures.
 func NewSliceReader(tableName string, args any) *SliceReader <span class="cov8" title="1">{
         val := reflect.ValueOf(args)
-        if val.Kind() == reflect.Ptr </span><span class="cov0" title="0">{
+        if val.Kind() == reflect.Pointer </span><span class="cov0" title="0">{
                 val = reflect.Indirect(val)
         }</span>
 
@@ -3310,7 +3311,7 @@ import (
         "github.com/noborus/tbln"
 )
 
-// TBLNRead provides methods of the Reader interface.
+// TBLNRead reads TBLN format input with a definition header and provides methods of the Reader interface.
 type TBLNRead struct {
         reader    tbln.Reader
         inNULL    string
@@ -3319,7 +3320,7 @@ type TBLNRead struct {
         needNULL  bool
 }
 
-// NewTBLNReader returns TBLNRead and error.
+// NewTBLNReader returns a TBLNRead configured with input options.
 func NewTBLNReader(reader io.Reader, opts *ReadOpts) (*TBLNRead, error) <span class="cov8" title="1">{
         r := &amp;TBLNRead{}
         r.reader = tbln.NewReader(reader)
@@ -3443,6 +3444,7 @@ import (
 )
 
 // TextReader provides a reader for text format.
+// TextReader reads each line as a single text column without splitting.
 type TextReader struct {
         reader *bufio.Reader
         num    int
@@ -3515,7 +3517,7 @@ import (
         "github.com/itchyny/gojq"
 )
 
-// YAMLReader provides methods of the Reader interface.
+// YAMLReader parses YAML documents as tabular input.
 type YAMLReader struct {
         reader    *yaml.Decoder
         query     *gojq.Query
@@ -3528,7 +3530,7 @@ type YAMLReader struct {
         needNULL  bool
 }
 
-// NewYAMLReader returns YAMLReader and error.
+// NewYAMLReader returns a YAMLReader configured with input options and jq filter.
 func NewYAMLReader(reader io.Reader, opts *ReadOpts) (*YAMLReader, error) <span class="cov8" title="1">{
         r := &amp;YAMLReader{}
 
@@ -3813,7 +3815,7 @@ import (
         "unicode/utf8"
 )
 
-// CSVWriter provides methods of the Writer interface.
+// CSVWriter writes rows as delimiter-separated text (CSV style).
 type CSVWriter struct {
         writer       *bufio.Writer
         needQuotes   string
@@ -3827,7 +3829,7 @@ type CSVWriter struct {
         needNULL     bool
 }
 
-// NewCSVWriter returns CSVWriter.
+// NewCSVWriter returns a CSVWriter configured with output options.
 func NewCSVWriter(writeOpts *WriteOpts) *CSVWriter <span class="cov8" title="1">{
         w := &amp;CSVWriter{}
         w.writer = bufio.NewWriter(writeOpts.OutStream)
@@ -3970,7 +3972,7 @@ import (
         "github.com/iancoleman/orderedmap"
 )
 
-// JSONWriter provides methods of the Writer interface.
+// JSONWriter writes result rows as a JSON array of objects.
 type JSONWriter struct {
         writer   *json.Encoder
         outNULL  string
@@ -3978,7 +3980,7 @@ type JSONWriter struct {
         needNULL bool
 }
 
-// NewJSONWriter returns JSONWriter.
+// NewJSONWriter returns a JSONWriter configured with output options.
 func NewJSONWriter(writeOpts *WriteOpts) *JSONWriter <span class="cov8" title="1">{
         w := &amp;JSONWriter{}
         w.writer = json.NewEncoder(writeOpts.OutStream)
@@ -4058,14 +4060,14 @@ import (
         "github.com/iancoleman/orderedmap"
 )
 
-// JSONLWriter provides methods of the Writer interface.
+// JSONLWriter writes result rows as newline-delimited JSON objects.
 type JSONLWriter struct {
         writer   *json.Encoder
         outNULL  string
         needNULL bool
 }
 
-// NewJSONLWriter returns JSONLWriter.
+// NewJSONLWriter returns a JSONLWriter configured with output options.
 func NewJSONLWriter(writeOpts *WriteOpts) *JSONLWriter <span class="cov8" title="1">{
         w := &amp;JSONLWriter{}
         w.writer = json.NewEncoder(writeOpts.OutStream)
@@ -4100,7 +4102,7 @@ import (
         "bufio"
 )
 
-// LTSVWriter provides methods of the Writer interface.
+// LTSVWriter writes rows as LTSV (tab-separated key:value pairs).
 type LTSVWriter struct {
         writer    *bufio.Writer
         outNULL   string
@@ -4109,7 +4111,7 @@ type LTSVWriter struct {
         needNULL  bool
 }
 
-// NewLTSVWriter returns LTSVWriter.
+// NewLTSVWriter returns an LTSVWriter configured with output options.
 func NewLTSVWriter(writeOpts *WriteOpts) *LTSVWriter <span class="cov8" title="1">{
         w := &amp;LTSVWriter{}
         w.delimiter = '\t'
@@ -4164,7 +4166,7 @@ import (
         "strconv"
 )
 
-// RAWWriter provides methods of the Writer interface.
+// RAWWriter writes rows as plain delimited text without escaping.
 type RAWWriter struct {
         writer    *bufio.Writer
         delimiter string
@@ -4174,7 +4176,7 @@ type RAWWriter struct {
         needNULL  bool
 }
 
-// NewRAWWriter returns RAWWriter.
+// NewRAWWriter returns a RAWWriter configured with output options.
 func NewRAWWriter(writeOpts *WriteOpts) *RAWWriter <span class="cov8" title="1">{
         delimiter, err := strconv.Unquote(`"` + writeOpts.OutDelimiter + `"`)
         if err != nil </span><span class="cov0" title="0">{
@@ -4245,7 +4247,7 @@ type SliceWriter struct {
         Table [][]any
 }
 
-// NewSliceWriter return SliceWriter.
+// NewSliceWriter returns a SliceWriter.
 func NewSliceWriter() *SliceWriter <span class="cov8" title="1">{
         return &amp;SliceWriter{}
 }</span>
@@ -4278,7 +4280,7 @@ import (
         "github.com/olekukonko/tablewriter"
 )
 
-// TWWriter provides methods of the Writer interface.
+// TWWriter renders rows as an ASCII/Markdown table.
 type TWWriter struct {
         writeOpts *WriteOpts
         writer    *tablewriter.Table
@@ -4288,7 +4290,7 @@ type TWWriter struct {
         markdown  bool
 }
 
-// NewTWWriter returns TWWriter.
+// NewTWWriter returns a TWWriter configured with output options.
 func NewTWWriter(writeOpts *WriteOpts, markdown bool) *TWWriter <span class="cov8" title="1">{
         w := &amp;TWWriter{}
         w.writeOpts = writeOpts
@@ -4344,7 +4346,7 @@ import (
         "github.com/noborus/tbln"
 )
 
-// TBLNWriter provides methods of the Writer interface.
+// TBLNWriter writes rows in TBLN format with a definition header.
 type TBLNWriter struct {
         writer   *tbln.Writer
         outNULL  string
@@ -4352,7 +4354,7 @@ type TBLNWriter struct {
         needNULL bool
 }
 
-// NewTBLNWriter returns TBLNWriter.
+// NewTBLNWriter returns a TBLNWriter configured with output options.
 func NewTBLNWriter(writeOpts *WriteOpts) *TBLNWriter <span class="cov8" title="1">{
         w := &amp;TBLNWriter{}
         w.writer = tbln.NewWriter(writeOpts.OutStream)
@@ -4431,7 +4433,7 @@ import (
         "strings"
 )
 
-// TSVWriter provides methods of the Writer interface.
+// TSVWriter writes rows as tab-separated values.
 // TSV (IANA text/tab-separated-values) has no quoting or escaping.
 // Fields containing tab or newline characters have those replaced with spaces.
 type TSVWriter struct {
@@ -4443,7 +4445,7 @@ type TSVWriter struct {
         needNULL  bool
 }
 
-// NewTSVWriter returns TSVWriter.
+// NewTSVWriter returns a TSVWriter configured with output options.
 func NewTSVWriter(writeOpts *WriteOpts) *TSVWriter <span class="cov8" title="1">{
         w := &amp;TSVWriter{}
         w.writer = bufio.NewWriter(writeOpts.OutStream)
@@ -4518,7 +4520,7 @@ import (
         "golang.org/x/term"
 )
 
-// VFWriter is Vertical Format output.
+// VFWriter renders each row in vertical format.
 type VFWriter struct {
         writer    *bufio.Writer
         outNULL   string
@@ -4529,7 +4531,7 @@ type VFWriter struct {
         needNULL  bool
 }
 
-// NewVFWriter returns VFWriter.
+// NewVFWriter returns a VFWriter configured with output options.
 func NewVFWriter(writeOpts *WriteOpts) *VFWriter <span class="cov8" title="1">{
         var err error
         w := &amp;VFWriter{}
@@ -4599,7 +4601,7 @@ import (
         "github.com/goccy/go-yaml"
 )
 
-// YAMLWriter provides methods of the Writer interface.
+// YAMLWriter writes result rows as a YAML sequence of objects.
 type YAMLWriter struct {
         writer   *yaml.Encoder
         outNULL  string
@@ -4607,7 +4609,7 @@ type YAMLWriter struct {
         needNULL bool
 }
 
-// NewYAMLWriter returns YAMLWriter.
+// NewYAMLWriter returns a YAMLWriter configured with output options.
 func NewYAMLWriter(writeOpts *WriteOpts) *YAMLWriter <span class="cov8" title="1">{
         w := &amp;YAMLWriter{}
         w.writer = yaml.NewEncoder(writeOpts.OutStream)
@@ -5051,6 +5053,7 @@ const (
         WIDTH
 
         // import
+        // Reads each line as a single text column without splitting.
         TEXT
 
         // export
